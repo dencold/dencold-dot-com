@@ -1,20 +1,20 @@
 # Content guide
 
 Read this before changing anything. It is the map of the content and the
-format of posts and pages. The site is built on the Sarking starter; the Voice
-section below still describes the starter's sample blog and its examples.
+format of posts and pages.
 
 ## Voice
 
-- One person writing about one house: first person, plain words, short
-  sentences. "I" for the author, never "we".
-- Evidence over opinion. Every number has a source, in the post's `sources`
-  or under the chart. Say when something is an estimate.
-- No selling and no hype. Nothing is "game-changing". Brands are not named;
-  describe the thing ("a 7 kW air-source heat pump").
-- Headlines say what the post found or does, in sentence case, without a
-  full stop: "Heat pump or a new boiler? What the numbers said".
-- British spelling and units: °C, kWh, £, metres.
+- One person, Dennis Coldwell, writing in the first person about software and
+  tools: plain words, short sentences. "I" for the author, never "we".
+- Evidence over opinion. Show the command, the output or the source. Say when
+  something is an estimate.
+- No selling and no hype.
+- Name tools and projects the way they write their own names (npm, JavaScript,
+  Redis, PyCon).
+- Headlines say what the post found or shows, without a full stop: "Going
+  Nuclear with Git Removal".
+- US spelling.
 
 ## Where things live
 
@@ -59,7 +59,7 @@ Front matter:
 
 The body is Markdown — never MDX. Use `##` for sections and `###` under them;
 the headline is the only `#`. Link to other posts from the site root:
-`[the loft](/blog/insulating-the-loft-with-wool/)`.
+`[Git removal](/blog/complete-git-removal/)`.
 
 ### Built into Markdown
 
