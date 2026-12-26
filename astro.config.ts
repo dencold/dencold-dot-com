@@ -7,7 +7,6 @@ import pkg from "./package.json";
 import site from "./src/data/site.json";
 import galley from "./src/galley/integration.js";
 import { EMBED_KINDS } from "./src/lib/embed-kinds";
-import sectionGallery from "./scripts/gallery/integration.mjs";
 
 // The public URL lives in src/data/site.json so it can be edited with the rest
 // of the site settings. It is used for canonical links, share images, feeds and
@@ -118,8 +117,5 @@ export default defineConfig({
     // structured data, robots.txt, sitemap.xml), from src/data/visibility.json.
     galley(),
     markdown(),
-    // Only for `npm run thumbnails`: the section gallery at /__gallery/.
-    // Never part of a normal build.
-    ...(process.env.SECTION_GALLERY ? [sectionGallery()] : []),
   ],
 });

@@ -13,8 +13,8 @@
 // page or in a post. Images are plain paths under /images/ (public/images/).
 //
 // To add a section type: write the component in src/components/sections/, add
-// a schema below and put it in `section`, register it in
-// src/components/Sections.astro, and describe it in galley.config.json.
+// a schema below and put it in `section`, and register it in
+// src/components/Sections.astro.
 
 import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";

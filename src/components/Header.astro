@@ -4,7 +4,6 @@
 // Below 56rem the links fold into a <details> menu, which works without
 // JavaScript.
 import Icon from "./Icon.astro";
-import StarterNotice from "./StarterNotice.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 import { isCurrent, labels, navigation, site, withBase } from "../lib/site";
 
@@ -14,7 +13,6 @@ const cta = navigation.cta;
 ---
 
 <header class="site-header">
-  <StarterNotice />
   <a class="button skip-link" href="#main">{labels.skipLink}</a>
   <div class="container site-header__inner">
     <a class="wordmark" href={withBase("/")} aria-label={labels.home}>

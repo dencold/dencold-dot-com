@@ -19,17 +19,6 @@ export interface Link {
   href: string;
 }
 
-/** A slim, dismissible bar above the header (`starterNotice` in site.json). */
-export interface StarterNotice {
-  label: string;
-  text: string;
-  link?: Link;
-  dismiss: string;
-}
-
-/** The notice the template's demo shows. Delete it from site.json and the bar, and its few lines of script, are gone. */
-export const starterNotice = (siteData as { starterNotice?: StarterNotice }).starterNotice;
-
 /** Replace `{name}` placeholders in a label, e.g. "Page {current} of {total}". */
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
