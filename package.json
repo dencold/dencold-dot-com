@@ -13,7 +13,7 @@
     "preview": "astro preview",
     "photos": "node scripts/ingest-photos.mjs",
     "test": "node --test \"scripts/test/*.test.mjs\"",
-    "check": "npm test && astro check && astro build",
+    "check": "npm test && astro check && astro build && node scripts/check-links.mjs dist",
     "deploy": "astro build && wrangler deploy",
     "prepare": "git config core.hooksPath .githooks || true"
   },
