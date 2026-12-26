@@ -146,7 +146,7 @@ Post text is copied unchanged except for image paths, which are rewritten to `/i
 
 ### Images
 
-- The starter's `npm run photos` script (`scripts/ingest-photos.mjs`) converts each image the posts use to WebP at `public/images/blog/<name>.webp` plus a `<name>-800.webp` phone-sized copy, and records sizes in `src/lib/images.json`.
+- Covers and the avatar go through the starter's `npm run photos` script (`scripts/ingest-photos.mjs`, slots edited for this site): WebP at `public/images/blog/<name>.webp` plus a half-width copy, recorded in `src/lib/images.json`. Inline screenshots are copied as they are to `public/images/blog/<name>.png`, since the script always crops; Sarking shows images missing from `images.json` as they are.
 - Covers are center-cropped to Sarking's 3:2 shape before conversion. Five of the six are about 16:9, so crops trim about 8% off each side; each is checked by eye.
 - Known weakness: the `hugo-hasper` cover (`graciela_hasper.jpg`) is only 899px wide and will look soft at full cover width. It's kept for now and flagged for replacement.
 - Avatar: `static/images/site/avatar.jpg` → `public/images/people/dennis-coldwell.webp` (+ `-400` copy, matching the starter's author images).
@@ -174,7 +174,7 @@ All 301. Exact-path lines come before wildcard lines.
 /index.xml                                    /rss.xml                                 301
 ```
 
-Each post line is also matched without the trailing slash (`auto-trailing-slash` handles this for files; verified by `check:live`; extra lines added if it doesn't). Old `/tags/<tag>/` addresses are left alone: Sarking serves `/tags/` too, so matching names keep working and others reach the 404 page. Old `/images/content/**` addresses aren't redirected.
+Each old post URL has two lines, with and without the trailing slash. `/post/index.xml` also redirects to `/rss.xml`. Old `/tags/<tag>/` addresses are left alone: Sarking serves `/tags/` too, so matching names keep working and others reach the 404 page. Old `/images/content/**` addresses aren't redirected.
 
 ## 4. Deploying and the domain
 
@@ -215,6 +215,7 @@ The `workers.dev` and preview URLs stay public. Every page's canonical URL point
 2. `astro build`: the schemas reject bad frontmatter and broken embeds.
 3. `scripts/check-links.mjs` (new, no dependencies): parses every HTML file in `dist/` and fails on any internal `href` or `src` (pages, images, files, feeds) that doesn't exist in `dist/`. External links aren't checked.
 4. `scripts/check-redirects.mjs` (new, no dependencies): parses `public/_redirects`, fails if a target doesn't exist in `dist/`, or if any migrated post lacks a redirect line.
+5. `scripts/check-contrast.mjs` (new, no dependencies): fails if any accent token pair falls below 4.5:1 or any accent value is outside sRGB.
 
 Workers Builds runs `npm run check` as its build command, so a failed check stops the deploy.
 
