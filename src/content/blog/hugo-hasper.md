@@ -1,6 +1,6 @@
 ---
 title: Introducing Hasper
-description: Hasper is a Hugo theme I built for this blog, adapted from Ghost's Casper. A quick tour of its home page, post page and features.
+description: Hasper is a Hugo theme I built for my old blog, adapted from Ghost's Casper. A quick tour of its home page, post page and features.
 date: 2016-11-14
 author: dennis-coldwell
 tags: [Hugo]

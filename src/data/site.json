@@ -124,7 +124,7 @@
       "title": "Search",
       "description": "Search every post on dencold.",
       "label": "Search posts",
-      "placeholder": "Python, tools, skiing…",
+      "placeholder": "Python, Docker, Hugo…",
       "button": "Search",
       "results": "{count} posts match “{query}”",
       "oneResult": "1 post matches “{query}”",

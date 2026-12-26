@@ -1,6 +1,7 @@
 {
   "name": "dencold-dot-com",
   "version": "1.0.0",
+  "private": true,
   "description": "www.dencold.com",
   "license": "MIT",
   "type": "module",

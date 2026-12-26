@@ -1,11 +1,20 @@
 #!/usr/bin/env node
 // Checks public/_redirects against the built site: every target exists in
-// dist/, every rule is a 301, and every post has a redirect from its old
+// dist/, every rule is a 301, and every migrated post has a redirect from its old
 // address, with and without the trailing slash.
-import { readdirSync, readFileSync } from "node:fs";
-import { basename } from "node:path";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolveInDist } from "./lib/dist.mjs";
+
+// Only posts carried over from the old site have old URLs to redirect.
+const MIGRATED = [
+  "end-of-inheritance-pycon2013",
+  "django-caching-with-redis",
+  "complete-git-removal",
+  "migrating-to-aws-container-registry",
+  "hugo-hasper",
+  "npm-package-upgrades",
+];
 
 export function parseRedirects(text) {
   return text
@@ -39,8 +48,7 @@ export function checkRedirects(rules, distDir, postSlugs) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const rules = parseRedirects(readFileSync("public/_redirects", "utf8"));
-  const slugs = readdirSync("src/content/blog").filter((name) => name.endsWith(".md")).map((name) => basename(name, ".md"));
-  const errors = checkRedirects(rules, "dist", slugs);
+  const errors = checkRedirects(rules, "dist", MIGRATED);
   for (const error of errors) console.error(error);
   console.log(errors.length ? `${errors.length} redirect problems.` : `Redirects: ${rules.length} rules OK.`);
   process.exit(errors.length ? 1 : 0);

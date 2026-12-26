@@ -17,4 +17,7 @@
 /author/dennis/                                 /about/                                    301
 /author/dennis                                  /about/                                    301
 /index.xml                                      /rss.xml                                   301
+/tags/hasper/                                    /tags/hugo/                                301
+/tags/hasper                                     /tags/hugo/                                301
+/page/*                                          /blog/                                     301
 /post/*                                         /blog/                                     301

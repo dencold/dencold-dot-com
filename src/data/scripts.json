@@ -1,18 +1,6 @@
 {
   "consent": {
-    "mode": "banner",
-    "defaults": [],
-    "googleConsentMode": true,
-    "banner": {
-      "title": "Counting visits",
-      "text": "May we count your visit, so we know which posts are read? Nothing is counted until you say yes.",
-      "acceptLabel": "Count my visit",
-      "rejectLabel": "Don't count it",
-      "settingsLabel": "Choose…",
-      "saveLabel": "Save choices",
-      "policyUrl": "/privacy/",
-      "policyLabel": "Privacy"
-    }
+    "mode": "none"
   },
   "scripts": []
 }

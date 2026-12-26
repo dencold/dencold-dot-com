@@ -130,11 +130,6 @@ an optional Markdown body shown below them. Every section takes `id` (an
 anchor) and `tone` (`default`, `muted`, `inverse`, `accent`). In a heading,
 `*word*` is set in the accent colour — once per heading at most.
 
-A section may also carry `_key` and `_variants`, its other versions for
-audiences a host names. They are unrelated to a section's variants (its
-options, such as `layout`). Leave both as they are, and never give two
-sections the same `_key`.
-
 | Section | Use it for | Fields (**required**) | Variants |
 | --- | --- | --- | --- |
 | `intro` | The top of a page | **`heading`**, `eyebrow`, `text`, `cta`, `secondaryCta`, `image`, `imageAlt` | `layout`: `statement` (default), `portrait` (round portrait beside) |
@@ -167,10 +162,10 @@ Posts join it with `series` and `seriesPart`.
 
 ## Photographs
 
-- Covers 3:2, at least 1600 px wide; portraits 4:5; banners 21:9.
-- `npm run photos -- <folder>` places the sample's photographs by name, in two
-  sizes, and records their sizes in `src/lib/images.json`. Pictures added any
-  other way work as they are.
+- Covers 3:2, at least ~1200 px wide where possible, never upscaled; portraits 4:5; banners 21:9.
+- To add a photograph, first add a slot for it in `scripts/ingest-photos.mjs`,
+  then run `npm run photos -- <folder>`. It writes two sizes and records their
+  sizes in `src/lib/images.json`. Pictures added any other way work as they are.
 - Documentary photographs of real things. No text in pictures, no stock
   "concept" images.
 

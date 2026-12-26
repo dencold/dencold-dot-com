@@ -37,3 +37,9 @@ test("checkRedirects reports missing targets, non-301s and uncovered posts", () 
   assert.ok(errors.includes("post a: no redirect without a trailing slash"));
   assert.ok(errors.includes("post b: no redirect points to /blog/b/"));
 });
+
+test("checkRedirects ignores posts that aren't in the list it's given", () => {
+  const dir = dist(["blog/index.html", "blog/a/index.html", "blog/new-post/index.html"]);
+  const rules = parseRedirects("/post/2016/a/ /blog/a/ 301\n/post/2016/a /blog/a/ 301\n");
+  assert.deepEqual(checkRedirects(rules, dir, ["a"]), []);
+});

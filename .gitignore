@@ -162,4 +162,14 @@ vite.config.ts.timestamp-*
 # Photo working folders (scripts/ingest-photos.mjs reads from anywhere)
 /photos-in/
 shots/
+
+# Wrangler local state
 .wrangler/
+
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -4,7 +4,7 @@
     "disallow": []
   },
   "sitemap": {
-    "exclude": ["/search/"],
+    "exclude": ["/search/", "/series/"],
     "lastmod": "content"
   },
   "structuredData": {
@@ -21,6 +21,6 @@
     "markdownTwins": true,
     "agentPage": true,
     "optional": ["/search/", "/archive/", "/tags/**", "/blog/page/**"],
-    "exclude": ["/search/"]
+    "exclude": ["/search/", "/series/"]
   }
 }
