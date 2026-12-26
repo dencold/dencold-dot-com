@@ -1,29 +1,25 @@
 {
-  "name": "Sarking",
-  "tagline": "Notes from making a draughty 1930s house use a third of the energy.",
-  "description": "Sarking is one person's notebook on making an old brick house warm, cheap to run and quiet on the planet: meter readings, costs, what worked and what didn't.",
-  "url": "https://www.example.com",
+  "name": "dencold",
+  "tagline": "Trying to leave things better than I found them.",
+  "description": "Dennis Coldwell's blog: notes on software, tools and the things I learn building them.",
+  "url": "https://www.dencold.com",
   "lang": "en",
-  "locale": "en-GB",
-  "email": "hello@example.com",
+  "locale": "en-US",
+  "email": "",
   "titleTemplate": "{title} · {site}",
   "shareImage": "/images/share.jpg",
-  "shareImageAlt": "Sarking — notes from making a draughty 1930s house use a third of the energy",
+  "shareImageAlt": "Looking up into a banyan tree whose many trunks and roots spread under a green canopy.",
   "social": [
     {
-      "label": "Mastodon",
-      "href": "https://mastodon.social/"
-    },
-    {
-      "label": "Bluesky",
-      "href": "https://bsky.app/"
-    },
-    {
       "label": "GitHub",
-      "href": "https://github.com/"
+      "href": "https://github.com/dencold"
+    },
+    {
+      "label": "X",
+      "href": "https://x.com/dencold"
     }
   ],
-  "footerText": "Sarking is a made-up blog. Its people, house and numbers are invented for this template.",
+  "footerText": "Writing on this site is licensed under Creative Commons BY-SA 4.0 unless noted.",
   "blog": {
     "pageSize": 10,
     "feedItems": 20,
@@ -31,7 +27,7 @@
   },
   "labels": {
     "skipLink": "Skip to content",
-    "home": "Sarking home page",
+    "home": "dencold home page",
     "nav": {
       "main": "Main",
       "footer": "Footer",
@@ -43,7 +39,7 @@
       "privacyChoices": "Privacy choices"
     },
     "theme": {
-      "label": "Colour scheme",
+      "label": "Color scheme",
       "toLight": "Switch to light",
       "toDark": "Switch to dark"
     },
@@ -88,7 +84,7 @@
     },
     "blog": {
       "title": "Writing",
-      "description": "Every post on Sarking, newest first.",
+      "description": "Every post on dencold, newest first.",
       "allPosts": "All posts",
       "pageOf": "Page {current} of {total}",
       "pagination": "More posts",
@@ -101,9 +97,9 @@
     },
     "tags": {
       "title": "Topics",
-      "description": "Every topic Sarking writes about, and how often.",
+      "description": "Every topic dencold writes about, and how often.",
       "tagTitle": "{tag}",
-      "tagDescription": "Every post on Sarking filed under “{tag}”.",
+      "tagDescription": "Every post on dencold filed under “{tag}”.",
       "allTopics": "All topics"
     },
     "series": {
@@ -121,14 +117,14 @@
     },
     "archive": {
       "title": "Archive",
-      "description": "Everything on Sarking, by year.",
+      "description": "Everything on dencold, by year.",
       "count": "{count} posts since {year}"
     },
     "search": {
       "title": "Search",
-      "description": "Search every post on Sarking.",
+      "description": "Search every post on dencold.",
       "label": "Search posts",
-      "placeholder": "Heat pump, loft, solar…",
+      "placeholder": "Python, tools, skiing…",
       "button": "Search",
       "results": "{count} posts match “{query}”",
       "oneResult": "1 post matches “{query}”",

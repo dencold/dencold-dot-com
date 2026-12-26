@@ -56,9 +56,13 @@ const year = new Date().getUTCFullYear();
             </li>
           ))
         }
-        <li>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-        </li>
+        {
+          site.email && (
+            <li>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </li>
+          )
+        }
       </ul>
     </div>
   </div>
