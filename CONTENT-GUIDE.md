@@ -1,8 +1,8 @@
-# Sarking — content guide
+# Content guide
 
-Read this before changing anything. It is the house style and the map of the
-content. The sample blog, Sarking, is invented: its people, house and numbers
-are made up to show what the template does.
+Read this before changing anything. It is the map of the content and the
+format of posts and pages. The site is built on the Sarking starter; the Voice
+section below still describes the starter's sample blog and its examples.
 
 ## Voice
 
@@ -24,9 +24,8 @@ are made up to show what the template does.
 | Authors | `src/content/authors/<slug>.md` → `/authors/<slug>/` |
 | Series | `src/content/series/<slug>.md` → `/series/<slug>/` |
 | Pages built from sections | `src/content/pages/<slug>.md` → `/<slug>/`; `index.md` is the home page |
-| Forms | `src/content/forms/newsletter.json`, `contact.json` |
 | Name, tagline, social links, every interface word | `src/data/site.json` (`labels`) |
-| Header, footer and legal links | `src/data/navigation.json` |
+| Header and footer links | `src/data/navigation.json` |
 | AI crawlers, llms.txt, structured data | `src/data/visibility.json` |
 | Photographs | `public/images/blog/`, `public/images/people/` — written in content as `/images/…` |
 
@@ -44,8 +43,8 @@ Front matter:
 | **`description`** | The standfirst under the headline: one or two sentences, about 30 words. Also the search and feed summary. |
 | **`date`** | Publication date, `YYYY-MM-DD`. A date in the future keeps the post out of the build until that day. |
 | `updated` | When it last changed in substance. Add a `revisions` entry saying what changed. |
-| **`author`** | An author's file name: `ines-calloway`, `dougal-reay`. |
-| `tags` | Two or three, from the topics already in use (Data, Heating, Costs, Insulation, Draughts, Windows, Solar, Tools, How-to). A new tag makes a new topic page. |
+| **`author`** | An author's file name: `dennis-coldwell`. |
+| `tags` | One to three, from the topics already in use (Python, PyCon, Django, Redis, Git, AWS, Docker, Hugo, npm, JavaScript). Write a project's name the way it writes it. A new tag makes a new topic page. |
 | `series`, `seriesPart` | A series' file name and the post's place in it. |
 | **`image`**, **`imageAlt`** | The cover, 3:2, also the share image. Alt text describes the photograph for someone who can't see it. |
 | `imageCaption` | A line under the cover that adds something the picture doesn't say. |
@@ -144,11 +143,9 @@ sections the same `_key`.
 | `topics` | Every topic | `eyebrow`, `heading`, `text`, `counts` (true) | — |
 | `series` | The series | `eyebrow`, `heading`, `text`, `items` (file names) | — |
 | `author` | One author, large | **`author`**, `heading`, `text`, `cta` | — |
-| `newsletter` | The sign-up | **`heading`**, `eyebrow`, `text`, `form` (newsletter), `note` | `layout`: `inline` (default), `stacked` |
 | `rich-text` | Writing | **`text`** (Markdown), `eyebrow`, `heading` | `layout`: `column` (default), `margin` |
 | `image` | One photograph | **`image`**, **`imageAlt`**, `caption` | `size`: `text`, `wide` (default), `full`; `ratio`: `landscape`, `wide` (default), `panorama` |
 | `cta` | Closing a page | **`heading`**, **`cta`**, `eyebrow`, `text`, `secondaryCta` | tone defaults to `muted` |
-| `contact` | Contact details and form | **`heading`**, `eyebrow`, `text`, `form` (contact), `items` (`label`, `value`, `href`) | — |
 | `chart`, `compare`, `stats`, `timeline`, `faq`, `pullquote`, `gallery` | As the embeds above | as above | as above |
 
 Page recipes:
@@ -157,7 +154,7 @@ Page recipes:
   (`offset` past the featured ones) → series → topics.
 - **About:** intro → image (panorama) → rich-text (margin) → stats → timeline
   → author → faq.
-- **Topic landing:** intro → featured → posts (`tag`, cards) → newsletter.
+- **Topic landing:** intro → featured → posts (`tag`, cards).
 
 ## Authors and series
 
@@ -182,7 +179,7 @@ Posts join it with `series` and `seriesPart`.
 - Every number has a source; estimates say so.
 - `description` reads well on its own, under 200 characters.
 - Alt text on every image that carries meaning; empty only for decoration.
-- Tags come from the existing list unless a new topic is really new.
+- Tags use the spellings above; a new topic only when it's really new.
 - Embeds validate: `npm run build` passes.
 - Links between posts start from the site root (`/blog/…`).
 - If the post changed after publishing: `updated` and a `revisions` entry.
