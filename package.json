@@ -15,7 +15,8 @@
     "test": "node --test \"scripts/test/*.test.mjs\"",
     "check": "npm test && node scripts/check-contrast.mjs && astro check && astro build && node scripts/check-links.mjs dist && node scripts/check-redirects.mjs",
     "deploy": "astro build && wrangler deploy",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "check:live": "node scripts/check-live.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

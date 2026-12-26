@@ -162,3 +162,4 @@ vite.config.ts.timestamp-*
 # Photo working folders (scripts/ingest-photos.mjs reads from anywhere)
 /photos-in/
 shots/
+.wrangler/
