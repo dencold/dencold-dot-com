@@ -1,0 +1,20 @@
+# Old Hugo site (dencold/ARCHIVE-dencold-dot-com) → Sarking. Exact paths first.
+/post/2013/end-of-inheritance-pycon2013/        /blog/end-of-inheritance-pycon2013/        301
+/post/2013/end-of-inheritance-pycon2013         /blog/end-of-inheritance-pycon2013/        301
+/post/2014/django-caching-with-redis/           /blog/django-caching-with-redis/           301
+/post/2014/django-caching-with-redis            /blog/django-caching-with-redis/           301
+/post/2016/complete-git-removal/                /blog/complete-git-removal/                301
+/post/2016/complete-git-removal                 /blog/complete-git-removal/                301
+/post/2016/migrating-to-aws-container-registry/ /blog/migrating-to-aws-container-registry/ 301
+/post/2016/migrating-to-aws-container-registry  /blog/migrating-to-aws-container-registry/ 301
+/post/2016/hugo-hasper/                         /blog/hugo-hasper/                         301
+/post/2016/hugo-hasper                          /blog/hugo-hasper/                         301
+/post/2019/npm-package-upgrades/                /blog/npm-package-upgrades/                301
+/post/2019/npm-package-upgrades                 /blog/npm-package-upgrades/                301
+/post/index.xml                                 /rss.xml                                   301
+/post/                                          /blog/                                     301
+/post                                           /blog/                                     301
+/author/dennis/                                 /about/                                    301
+/author/dennis                                  /about/                                    301
+/index.xml                                      /rss.xml                                   301
+/post/*                                         /blog/                                     301
