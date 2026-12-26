@@ -4,14 +4,14 @@ description: One person's notebook on making a draughty 1930s house use a third 
 sections:
   - type: intro
     layout: portrait
-    image: /images/people/ines-calloway.webp
+    image: /images/people/dennis-coldwell.webp
     imageAlt: Ines Calloway sitting on the stairs with a notebook.
     eyebrow: A notebook from a 1930s semi
     heading: Making an old house warm, cheap to run and *a third as hungry*.
     text: I write down every meter reading, every quote and every mistake. This is what came of it, so far.
     cta:
       label: Start with the numbers
-      href: /blog/a-year-of-meter-readings/
+      href: /blog/
     secondaryCta:
       label: About the house
       href: /about/
@@ -43,9 +43,6 @@ sections:
     cta:
       label: Everything
       href: /blog/
-  - type: series
-    eyebrow: Read in order
-    heading: Series
   - type: topics
     eyebrow: Topics
     heading: What Sarking writes about

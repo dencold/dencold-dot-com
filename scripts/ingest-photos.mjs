@@ -24,20 +24,13 @@ const MANIFEST = join(ROOT, "src/lib/images.json");
 
 /** name → where it goes, its crop (w/h), its width, and the side to keep when cropping. */
 const SLOTS = {
-  "house-front": { path: "/images/blog/house-front.webp", ratio: 3 / 2, width: 1600, share: true },
-  "heat-pump": { path: "/images/blog/heat-pump.webp", ratio: 3 / 2, width: 1600 },
-  loft: { path: "/images/blog/loft.webp", ratio: 3 / 2, width: 1600 },
-  thermal: { path: "/images/blog/thermal.webp", ratio: 3 / 2, width: 1600 },
-  hallway: { path: "/images/blog/hallway.webp", ratio: 3 / 2, width: 1600 },
-  "solar-roof": { path: "/images/blog/solar-roof.webp", ratio: 3 / 2, width: 1600 },
-  bench: { path: "/images/blog/bench.webp", ratio: 3 / 2, width: 1600 },
-  radiator: { path: "/images/blog/radiator.webp", ratio: 3 / 2, width: 1600 },
-  window: { path: "/images/blog/window.webp", ratio: 3 / 2, width: 1600 },
-  "wood-fibre": { path: "/images/blog/wood-fibre.webp", ratio: 3 / 2, width: 1600 },
-  "meter-cupboard": { path: "/images/blog/meter-cupboard.webp", ratio: 3 / 2, width: 1600 },
-  street: { path: "/images/blog/street.webp", ratio: 21 / 9, width: 2000, position: "centre" },
-  author: { path: "/images/people/ines-calloway.webp", ratio: 4 / 5, width: 800, position: "north" },
-  guest: { path: "/images/people/dougal-reay.webp", ratio: 4 / 5, width: 800, position: "north" },
+  "auggie-nathanial": { path: "/images/blog/auggie-nathanial.webp", ratio: 3 / 2, width: 1000 },
+  "chestnut-cache": { path: "/images/blog/chestnut-cache.webp", ratio: 3 / 2, width: 1500 },
+  pumpkin: { path: "/images/blog/pumpkin.webp", ratio: 3 / 2, width: 1100 },
+  "aws-ecr-cover": { path: "/images/blog/aws-ecr-cover.webp", ratio: 3 / 2, width: 1100 },
+  graciela_hasper: { path: "/images/blog/graciela-hasper.webp", ratio: 3 / 2, width: 880 },
+  "tree-dependencies": { path: "/images/blog/tree-dependencies.webp", ratio: 3 / 2, width: 1600, share: true },
+  "dennis-coldwell": { path: "/images/people/dennis-coldwell.webp", ratio: 4 / 5, width: 400, position: "north" },
 };
 
 const args = process.argv.slice(2);

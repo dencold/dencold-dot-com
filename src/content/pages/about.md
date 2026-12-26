@@ -1,14 +1,14 @@
 ---
 title: About the house
 description: A 1934 brick semi, what it used when I moved in, and what I set out to do with it.
-image: /images/blog/house-front.webp
+image: /images/blog/tree-dependencies.webp
 sections:
   - type: intro
     eyebrow: About
     heading: A cold house, *a notebook* and four winters.
     text: Sarking is named after the boards laid under roof slates — the layer nobody sees that does a lot of the work.
   - type: image
-    image: /images/blog/street.webp
+    image: /images/blog/tree-dependencies.webp
     imageAlt: A street of 1930s brick semi-detached houses at winter dusk, a few windows lit.
     size: wide
     ratio: panorama
@@ -62,7 +62,7 @@ sections:
         title: Internal wall insulation
         text: Wood-fibre board on the two coldest walls.
   - type: author
-    author: ines-calloway
+    author: dennis-coldwell
     heading: Who writes it
   - type: faq
     title: Questions people ask
@@ -72,5 +72,5 @@ sections:
       - question: Do you take money from installers?
         answer: No. Nothing here is sponsored, and nothing links to a shop.
       - question: Can I use your charts?
-        answer: Yes. Every chart has its numbers in a table under it, and every post has a [Markdown version](/blog/a-year-of-meter-readings.md) you can copy.
+        answer: Yes. Every chart has its numbers in a table under it, and every post has a [Markdown version](/blog/) you can copy.
 ---
