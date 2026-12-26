@@ -6,7 +6,6 @@ import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import PostCard from "../../components/PostCard.astro";
 import Pager from "../../components/Pager.astro";
-import NewsletterBand from "../../components/NewsletterBand.astro";
 import { byDate, isPublished, postsByTag, tagUrl, type Post } from "../../lib/blog";
 import { fill, labels, site } from "../../lib/site";
 
@@ -60,7 +59,6 @@ const title = first ? labels.blog.title : `${labels.blog.title} — ${fill(label
     <Pager current={listing.currentPage} last={listing.lastPage} prev={listing.url.prev} next={listing.url.next} />
   </div>
 
-  <NewsletterBand />
 </Base>
 
 <style>

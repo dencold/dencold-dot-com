@@ -57,7 +57,7 @@ if (definition) {
   formId ??= form.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "form";
 } else {
   if (!id) throw new Error("<Form> needs an id (a file in the forms collection) or a definition.");
-  const entry = await getEntry(collection as any, id).catch(() => undefined);
+  const entry = await (getEntry as any)(collection, id).catch(() => undefined);
   if (!entry) throw new Error(`No form called “${id}” in the “${collection}” collection. Add src/content/forms/${id}.json, or check the collection in src/content.config.ts.`);
   form = (entry as any).data as FormDefinition;
 }

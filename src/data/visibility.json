@@ -20,7 +20,7 @@
     "llmsFullTxt": true,
     "markdownTwins": true,
     "agentPage": true,
-    "optional": ["/privacy/", "/search/", "/archive/", "/tags/**", "/blog/page/**"],
+    "optional": ["/search/", "/archive/", "/tags/**", "/blog/page/**"],
     "exclude": ["/search/"]
   }
 }

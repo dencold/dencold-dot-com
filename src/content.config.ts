@@ -5,7 +5,6 @@
 //   authors  src/content/authors/*.md    people → /authors/<file>/
 //   series   src/content/series/*.md     a run of posts → /series/<file>/
 //   pages    src/content/pages/**/*.md   pages built from `sections` → /<file>/
-//   forms    src/content/forms/*.json    one form per file (the site kit's format)
 //
 // Posts are Markdown, never MDX: charts, comparison tables and the rest are
 // fenced blocks in the body (```chart … ```), whose YAML follows the "Embeds"
@@ -19,7 +18,7 @@
 import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { formSchema, personalized } from "./galley/schema.js";
+import { personalized } from "./galley/schema.js";
 
 // ── Shared pieces ──────────────────────────────────────────────────────────
 
@@ -317,19 +316,6 @@ const authorSection = z.object({
   cta: link.optional(),
 });
 
-const newsletterSection = z.object({
-  type: z.literal("newsletter"),
-  ...common,
-  eyebrow: z.string().optional(),
-  heading: z.string(),
-  text: z.string().optional(),
-  /** The form, by file name in src/content/forms/ — usually one email field. */
-  form: reference("forms").default("newsletter"),
-  note: z.string().optional(),
-  /** inline: the heading beside the form. stacked: the form under the heading. */
-  layout: z.enum(["inline", "stacked"]).default("inline"),
-});
-
 const richTextSection = z.object({
   type: z.literal("rich-text"),
   ...common,
@@ -363,18 +349,6 @@ const ctaSection = z.object({
   secondaryCta: link.optional(),
 });
 
-const contactSection = z.object({
-  type: z.literal("contact"),
-  ...common,
-  eyebrow: z.string().optional(),
-  heading: z.string(),
-  text: z.string().optional(),
-  /** The form, by file name in src/content/forms/. */
-  form: reference("forms").default("contact"),
-  /** Ways to get in touch beside the form: { label, value, href }. */
-  items: z.array(z.object({ label: z.string(), value: z.string(), href: z.string().optional() })).optional(),
-});
-
 const chartSection = z.object({ type: z.literal("chart"), ...common, ...chartFields });
 const compareSection = z.object({ type: z.literal("compare"), ...common, ...compareFields });
 const statsSection = z.object({ type: z.literal("stats"), ...common, ...statsFields });
@@ -391,11 +365,9 @@ const section = z.discriminatedUnion("type", [
   topicsSection,
   seriesSection,
   authorSection,
-  newsletterSection,
   richTextSection,
   imageSection,
   ctaSection,
-  contactSection,
   chartSection,
   compareSection,
   statsSection,
@@ -512,10 +484,4 @@ const pages = defineCollection({
   schema: pageSchema,
 });
 
-/** One form per file; the file name is the form's id (`form: newsletter` in a section). */
-const forms = defineCollection({
-  loader: glob({ pattern: "*.json", base: "./src/content/forms" }),
-  schema: formSchema,
-});
-
-export const collections = { blog, authors, series, pages, forms };
+export const collections = { blog, authors, series, pages };

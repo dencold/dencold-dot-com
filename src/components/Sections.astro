@@ -17,11 +17,9 @@ import Posts from "./sections/Posts.astro";
 import Topics from "./sections/Topics.astro";
 import SeriesList from "./sections/SeriesList.astro";
 import AuthorSection from "./sections/AuthorSection.astro";
-import Newsletter from "./sections/Newsletter.astro";
 import RichText from "./sections/RichText.astro";
 import ImageSection from "./sections/ImageSection.astro";
 import Cta from "./sections/Cta.astro";
-import Contact from "./sections/Contact.astro";
 import EmbedSection from "./sections/EmbedSection.astro";
 import Unknown from "./sections/Unknown.astro";
 import { Variants } from "../galley/components/variants.js";
@@ -34,11 +32,9 @@ const components: Record<string, (props: any) => any> = {
   topics: Topics,
   series: SeriesList,
   author: AuthorSection,
-  newsletter: Newsletter,
   "rich-text": RichText,
   image: ImageSection,
   cta: Cta,
-  contact: Contact,
   chart: EmbedSection,
   compare: EmbedSection,
   stats: EmbedSection,
@@ -47,15 +43,6 @@ const components: Record<string, (props: any) => any> = {
   pullquote: EmbedSection,
   gallery: EmbedSection,
 };
-
-/**
- * The section types whose component draws a form even when the section names
- * none (each has a form it shows by default). <Variants> keeps the forms
- * script outside a section's versions when the section's data names a form,
- * or when this says the component draws one. A new section type that draws a
- * form goes here too.
- */
-const FORM_TYPES: ReadonlySet<string> = new Set(["newsletter", "contact"]);
 
 interface Props {
   sections: Array<{ type: string; _key?: string; [key: string]: unknown }>;
@@ -79,7 +66,7 @@ const level = (index: number) => (ownsHeading && index === 0 && firstHasHeading 
     const Component = components[section.type];
     const block = { key: `${field}.${index}`, type: section.type, section: section._key };
     return Component ? (
-      <Variants section={section} component={Component} forms={FORM_TYPES.has(section.type)} index={index} level={level(index)} block={block} />
+      <Variants section={section} component={Component} index={index} level={level(index)} block={block} />
     ) : (
       <Unknown type={section.type} block={block} />
     );

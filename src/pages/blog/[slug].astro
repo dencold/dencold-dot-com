@@ -12,7 +12,6 @@ import PostTools from "../../components/PostTools.astro";
 import AuthorCard from "../../components/AuthorCard.astro";
 import PostCard from "../../components/PostCard.astro";
 import Takeaways from "../../components/embeds/Takeaways.astro";
-import NewsletterBand from "../../components/NewsletterBand.astro";
 import { authorOf, authorUrl, byDate, isPublished, postUrl, postsInSeries, relatedPosts, seriesOf, seriesUrl, tagUrl, type Post } from "../../lib/blog";
 import { splitBody } from "../../lib/embeds";
 import { fill, formatDate, isoDate, labels, readingMinutes, site } from "../../lib/site";
@@ -257,7 +256,6 @@ const kickerHref = series ? seriesUrl(series.id) : data.tags[0] ? tagUrl(data.ta
     )
   }
 
-  <NewsletterBand />
 </Base>
 
 <style>

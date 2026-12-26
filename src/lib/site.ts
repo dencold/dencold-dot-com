@@ -10,7 +10,17 @@ import { EMBED_KINDS } from "./embed-kinds";
 const EMBEDS = new Set<string>(EMBED_KINDS);
 
 export const site = siteData;
-export const navigation = navigationData;
+interface NavLink {
+  label: string;
+  href: string;
+}
+
+export const navigation: {
+  header: NavLink[];
+  cta?: NavLink;
+  footer: Array<{ heading: string; links: NavLink[] }>;
+  legal: NavLink[];
+} = navigationData;
 export const labels = siteData.labels;
 
 export type Tone = "default" | "muted" | "inverse" | "accent";
