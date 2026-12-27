@@ -1,0 +1,33 @@
+{
+  "header": [
+    { "label": "Writing", "href": "/blog/" },
+    { "label": "Topics", "href": "/tags/" },
+    { "label": "About", "href": "/about/" }
+  ],
+  "footer": [
+    {
+      "heading": "Read",
+      "links": [
+        { "label": "Writing", "href": "/blog/" },
+        { "label": "Archive", "href": "/archive/" },
+        { "label": "Topics", "href": "/tags/" },
+        { "label": "Search", "href": "/search/" }
+      ]
+    },
+    {
+      "heading": "Follow",
+      "links": [
+        { "label": "RSS feed", "href": "/rss.xml" },
+        { "label": "JSON feed", "href": "/feed.json" }
+      ]
+    },
+    {
+      "heading": "Site",
+      "links": [
+        { "label": "About", "href": "/about/" },
+        { "label": "For AI agents", "href": "/llms.txt" }
+      ]
+    }
+  ],
+  "legal": []
+}

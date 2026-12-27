@@ -1,0 +1,11 @@
+// Cloudflare Workers, static assets only. Workers Builds runs `npm run check`
+// then `npx wrangler deploy` (the project's own wrangler) on every push.
+{
+  "name": "dencold-dot-com",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
