@@ -3,6 +3,7 @@
 **Date:** 2026-12-29 (revised the same day after the mockups)
 **Status:** approved in brainstorming and from the "Hi-fi tuner" mockup
 **Mockup:** https://claude.ai/artifact/CxidgR6SyXvUjua72ytnmS (the "Hi-fi tuner" row; the "Flat" row is the superseded first take)
+**Revised 2026-12-30:** station presets and the plum chassis, from https://claude.ai/artifact/K7TZgSQU6FoUFh9gohTfba (option 3, colour C). The names under the rail read as part of the scale, not as navigation, so the three sections became preset keys.
 **Scope:** the homepage (`/`) only. Writing, Topics, About and every other page keep the Sarking/Almanac template unchanged.
 
 ## Goal
@@ -16,7 +17,8 @@ Replace the template homepage with a bespoke router page built around the dial w
 | Concept | The dial section of a 1970s hi-fi receiver: glowing FM scale, pointer, indicator lamps. No meters, tuning wheel or hardware buttons; no real brand's name or badge |
 | Theme | Dark only, on this page. Every other page keeps light/dark as now |
 | Interaction | Links first; a tunable dial on top (drag, keys) |
-| Main stations | 89.3 Writing, 96.5 Topics, 103.7 About, labelled under the scale |
+| Main stations | 89.3 Writing, 96.5 Topics, 103.7 About, as three station preset keys on the chassis, each with a numbered marker under the rail |
+| Brand colour | The wordmark takes the blog's accent (`--color-accent`, dark value); the chassis is anodised plum; the dial stays blue and the lamps amber |
 | Easter egg | Hidden stations at fixed unlabelled frequencies, each marked by a small glowing dot on the rail |
 | Audio start | Tune a hidden station, then press the lit lamp; never autoplay |
 | Page content | Call sign, tagline, the tuner panel, a readout line, one footer line |
@@ -31,7 +33,7 @@ Replace the template homepage with a bespoke router page built around the dial w
 | `src/content/pages/index.md` | Deleted. |
 | `src/pages/[...slug].astro` | No longer produces `/` (follows from deleting `index.md`). |
 | `src/layouts/Base.astro` | New `bare` prop: keeps `<head>` (meta, share image, canonical, font preloads, `Scripts`); skips `Header` and `Footer`. Default `false`. |
-| `src/components/radio/Dial.astro` | New. The tuner panel: scale, rail, hidden marks, station links, pointer, static layer, lamps. |
+| `src/components/radio/Dial.astro` | New. The tuner: the plum chassis holding the glass panel (scale, rail, hidden marks, preset markers, pointer, static layer, lamps) and the station preset keys. |
 | `src/components/radio/Readout.astro` | New. "Now tuned" line, hint, station site link, screen-reader announcer. |
 | `src/components/radio/radio.ts` | New. DOM wiring: pointer, keyboard, link hover/focus, lamps, readout, audio. |
 | `src/components/radio/player.ts` | New. The `<audio>` lifecycle. |
@@ -44,16 +46,18 @@ Replace the template homepage with a bespoke router page built around the dial w
 
 Centred on one screen on a near-black page; no scrolling on desktop. Top to bottom:
 
-1. **Call sign.** "dencold" large in Fraunces (warm off-white), a small Martian Mono line `KDEN · BERKELEY, CA`, and the tagline in Source Serif italic.
-2. **Tuner panel.** A black glass panel with a faint edge and deep inner shadow, holding:
+1. **Call sign.** "dencold" large in Fraunces, in the blog's purple accent, a small Martian Mono line `KDEN · BERKELEY, CA`, and the tagline in Source Serif italic.
+2. **Tuner.** A plum chassis (brushed, anodised metal) holding a black glass panel with a faint edge and deep inner shadow. The panel holds:
    - **FM label** at the left of the scale.
    - **Numbers** 88 to 108 every 2 MHz (every 4 on narrow screens), condensed and glowing blue.
    - **Rail:** two glowing blue lines with ticks every 0.2 MHz (taller every 1 MHz) between them.
    - **Hidden marks:** a small glowing dot on the rail at each hidden station, pulsing gently; full brightness while tuned.
-   - **Station names** under the rail, in the row where a receiver prints its AM numbers: `WRITING`, `TOPICS`, `ABOUT`, condensed, uppercase, letter-spaced, glowing blue, brighter while tuned or hovered. They are the page's `<nav>` of real links.
+   - **Preset markers** under the rail, in the row where a receiver prints its AM numbers: a small ringed numeral (1, 2, 3) at each main station's frequency, glowing blue, brighter while that station is tuned or previewed. Decorative (`aria-hidden`).
    - **Pointer:** a vertical warm-white line with an amber glow, from just above the numbers through the rail.
    - **Static:** a faint blue noise over the numbers and rail, fading in between stations.
    - **Lamps** in a row under the dial: `TUNED`, a blank lamp, `MUTING`, a blank lamp, `ON AIR`. Amber outlined text when lit; dark when not. Blank lamps are dropped on narrow screens.
+
+   On the metal below the glass, the **station presets**: a printed plate (`STATION PRESETS`, `KDEN · FM stereo`) and three raised black push-buttons, `WRITING`, `TOPICS`, `ABOUT`, each with an LED strip on top and `1 · 89.3` under the name. They are the page's `<nav>` of real links, labelled by the plate. The tuned key sits pressed in with its LED lit amber; a hovered or previewed key brightens. Desktop: plate on the left, keys on the right. Narrow screens: the plate centred above, the three keys sharing one row.
 3. **Readout.** Under the panel, Martian Mono: `NOW TUNED 89.3 Writing — "Understanding npm package upgrades"`, with a hint line under it.
 4. **Footer line.** Archive · Search · RSS · Resume in small muted Martian Mono. No theme toggle on this page.
 
@@ -67,6 +71,10 @@ Centred on one screen on a near-black page; no scrolling on desktop. Top to bott
 | Role | Value |
 |---|---|
 | Page ground | `#050607` |
+| Wordmark | `var(--color-accent)`, the blog's dark accent `oklch(76% 0.12 282)` |
+| Chassis top / bottom / edge / plate text | `#26223b` / `#161325` / `#373350` / `#c9c3b6` |
+| Preset key top / bottom / edge / pressed edge | `#1c1f24` / `#0f1114` / `#2a2e35` / `#5a4526` |
+| Preset name / tuned | `#ece6d8` / `#fff6e6` |
 | Panel / edge | `#08090b` / `#1b1e23` |
 | Dial glow (numbers, names, ticks) | `#7fc8ff`; halo `#2e8bff`; rail `#5fb4ff` |
 | Tuned name / hidden mark | `#e9f6ff` |
@@ -77,13 +85,15 @@ Centred on one screen on a near-black page; no scrolling on desktop. Top to bott
 
 Unlit lamps are decorative and `aria-hidden`; every text that carries meaning is at least 4.5:1 on the page ground.
 
-**Mobile.** At 390 px the panel spans the width, numbers show every 4 MHz, names are smaller, the blank lamps go, and every station link and the listen lamp stay at least 44×44 px.
+**Mobile.** At 390 px the chassis spans the width with a thinner frame, numbers show every 4 MHz, the blank lamps go, the three preset keys share one row, and every preset and the listen lamp stay at least 44×44 px. At 320 px the frame, lamps and the keys' frequency line shrink further so each stays on one line.
+
+**Height.** On desktop windows up to about 1000 px tall, the page's gaps close up so the footer stays on the first screen.
 
 ## 3. Interaction model
 
 **Scale.** 88.0–108.0 MHz. Main stations at 89.3, 96.5, 103.7. Hidden stations take fixed slots, in this order, as many as there are streams: 91.7, 94.1, 99.1, 101.3, 106.3, 92.9, 107.5, 100.1. Every slot is at least 1.0 MHz from a main station.
 
-**Layer 1: links (always on).** Hover or focus on a station name previews it: the pointer glides there and the readout shows it, then both return to the tuned frequency on leave or blur, while the lamps and the Listen lamp keep following the tuned station. Click or tap navigates immediately. Without JS the links still work.
+**Layer 1: links (always on).** Hover or focus on a station preset previews it: the pointer glides there and the readout shows it, then both return to the tuned frequency on leave or blur, while the lamps and the Listen lamp keep following the tuned station. Click or tap navigates immediately. Without JS the links still work.
 
 **Layer 2: tuner.** An invisible slider region over the numbers and rail is the focusable `role="slider"` (`aria-valuemin` 88, `aria-valuemax` 108, `aria-valuenow`, `aria-valuetext` such as "96.5, Topics", "92.0, static" or "91.7, a hidden station"). It never covers the station links.
 - Pointer: press anywhere on the dial (outside a link) to jump the pointer there and keep dragging; pointer capture keeps the drag.
@@ -94,9 +104,9 @@ Unlit lamps are decorative and `aria-hidden`; every text that carries meaning is
 - Capture radius ±0.4 MHz. Signal strength comes from the distance to the nearest station.
 - Static opacity follows `1 − signal`. `TUNED` lights when signal > 0.75; `MUTING` lights when signal is 0.
 - On pointer release inside a capture radius, the pointer eases to the exact frequency. Keys don't snap, so stepping off a station works.
-- Tuning a main station with the slider never navigates; the hint reads `↵ / tap the station to go`.
+- Tuning a main station with the slider never navigates; the hint reads `↵ / press preset 1 to go`, with that station's preset number.
 
-**Hints.** Static: "Drag the dial, or use the arrow keys. Some frequencies aren't on the label." Main station: "↵ / tap the station to go". Hidden station: "Press the lit lamp to listen."
+**Hints.** Static: "Drag the dial, or use the arrow keys. Some frequencies aren't on the label." Main station: "↵ / press preset N to go". Hidden station: "Press the lit lamp to listen."
 
 **Motion and accessibility.**
 - `prefers-reduced-motion: reduce`: no pointer glide, no static animation, no mark pulse.
@@ -143,7 +153,7 @@ Build-time validation fails the build with a clear message if: the list has fewe
 
 ## 6. Failure handling
 
-- **No JS:** the panel draws with the pointer on Writing, `TUNED` lit, three working links, no tuning and no listening.
+- **No JS:** the panel draws with the pointer on Writing, `TUNED` lit, preset 1 pressed in, three working preset links, no tuning and no listening.
 - **Stream failure:** the Off the air state; no console errors, no retry loops.
 - **Resizing mid-drag:** positions come from the scale's current box on each pointer event.
 

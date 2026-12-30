@@ -1,8 +1,8 @@
 // The tuning layer of the home page. The slider region over the scale tunes by
 // drag or keys; letting go near a station snaps onto it; the lamps follow the
-// signal. Hovering or focusing a station name only previews it. On a hidden station the ON AIR lamp becomes the play button.
-// Tuning never navigates: the station links in Dial.astro do that, and they
-// work without any of this.
+// signal. Hovering or focusing a station preset only previews it. On a hidden station the ON AIR lamp becomes the play button.
+// Tuning never navigates: the preset links in Dial.astro do that, and they
+// work without any of this. Each preset key and its marker on the scale light together.
 import { clampFreq, freqToRatio, keyStep, nearest, ratioToFreq, signal, snap, tunedTo, type DialStation } from "./tuning";
 import { createPlayer, type PlayerState } from "./player";
 
@@ -11,7 +11,7 @@ const SETTLE_MS = 250;
 
 const HINTS = {
   static: "Drag the dial, or use the arrow keys. Some frequencies aren't on the label.",
-  main: "↵ / tap the station to go",
+  main: (preset: number) => `↵ / press preset ${preset} to go`,
   hidden: "Press the lit lamp to listen.",
 };
 
@@ -51,9 +51,18 @@ export function initRadio(): void {
   const announcer = required<HTMLElement>(dial, "[data-announce]");
   const links = new Map([...dial.querySelectorAll<HTMLAnchorElement>("a[data-station]")].map((link) => [link.dataset.station ?? "", link]));
   const marks = new Map([...dial.querySelectorAll<HTMLElement>("[data-mark]")].map((mark) => [mark.dataset.mark ?? "", mark]));
+  const presetMarks = new Map(
+    [...dial.querySelectorAll<HTMLElement>("[data-preset-mark]")].map((mark) => [mark.dataset.presetMark ?? "", mark]),
+  );
+
+  /** Lights a preset key and its marker on the scale together; no id clears them all. */
+  function markPreset(className: "is-tuned" | "is-previewed", id: string | undefined): void {
+    for (const [presetId, link] of links) link.classList.toggle(className, presetId === id);
+    for (const [presetId, mark] of presetMarks) mark.classList.toggle(className, presetId === id);
+  }
 
   // `resting` is where the tuner is set (drag, keys). Hovering or focusing a station
-  // name only previews it: the pointer and readout visit it, everything else
+  // preset only previews it: the pointer and readout visit it, everything else
   // (lamps, player, Listen lamp) keeps following `resting`.
   let resting = clampFreq(Number(dial.dataset.initial ?? 89.3));
   let tuned: DialStation | undefined;
@@ -107,7 +116,8 @@ export function initRadio(): void {
   function describe(station: DialStation | undefined): { tag: string; text: string; hint: string } {
     if (!station) return { tag: "Searching", text: `${resting.toFixed(1)} · · · static · · ·`, hint: HINTS.static };
     if (station.kind === "main") {
-      return { tag: "Now tuned", text: `${station.freq.toFixed(1)} ${station.label} — ${station.nowPlaying}`, hint: HINTS.main };
+      const preset = mains.findIndex((candidate) => candidate.id === station.id) + 1;
+      return { tag: "Now tuned", text: `${station.freq.toFixed(1)} ${station.label} — ${station.nowPlaying}`, hint: HINTS.main(preset) };
     }
     const text =
       player.state === "error" && station.site ? `off the air right now — listen at ${new URL(station.site).host} ↗` : foundText(station);
@@ -150,7 +160,7 @@ export function initRadio(): void {
 
   function previewStation(station: DialStation): void {
     previewing = station;
-    for (const [id, link] of links) link.classList.toggle("is-previewed", id === station.id);
+    markPreset("is-previewed", station.id);
     paintPointer(station.freq);
     showReadout(station);
   }
@@ -158,7 +168,7 @@ export function initRadio(): void {
   function endPreview(): void {
     if (!previewing) return;
     previewing = undefined;
-    for (const link of links.values()) link.classList.remove("is-previewed");
+    markPreset("is-previewed", undefined);
     paintPointer(resting);
     showReadout(tuned);
   }
@@ -167,7 +177,7 @@ export function initRadio(): void {
     // Real tuning input supersedes any preview, which left its text in the readout.
     const hadPreview = previewing !== undefined;
     previewing = undefined;
-    for (const link of links.values()) link.classList.remove("is-previewed");
+    markPreset("is-previewed", undefined);
     resting = clampFreq(next);
     const hit = nearest(stations, resting);
     const strength = hit ? signal(hit.distance) : 0;
@@ -176,7 +186,7 @@ export function initRadio(): void {
     paintPointer(resting);
     tunedLamp.classList.toggle("is-lit", strength > 0.75);
     mutingLamp.classList.toggle("is-lit", strength === 0);
-    for (const [id, link] of links) link.classList.toggle("is-tuned", id === station?.id);
+    markPreset("is-tuned", station?.id);
     for (const [id, mark] of marks) mark.classList.toggle("is-tuned", id === station?.id);
 
     // Moving off a playing station turns it off, like a real radio.
