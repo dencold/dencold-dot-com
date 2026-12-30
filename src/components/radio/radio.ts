@@ -85,6 +85,8 @@ export function initRadio(): void {
   let following = false;
   // A mouse press on a main station that becomes a click unless it turns into a drag.
   let pressed: { station: DialStation; x: number } | undefined;
+  // True while the slider holds focus that a press on the dial gave it, until a key is used.
+  let pointerFocus = false;
 
   slider.setAttribute("role", "slider");
   slider.setAttribute("aria-label", "Tuner");
@@ -184,6 +186,15 @@ export function initRadio(): void {
     tagTimer = window.setTimeout(hideTag, TAG_MS);
   }
 
+  /**
+   * The dial shows keyboard focus as hardware would: the glass backlights, the
+   * pointer brightens and its frequency tag stays up. Focus from a press shows
+   * none of it until a key is used.
+   */
+  function showKeyFocus(on: boolean): void {
+    dial.classList.toggle("is-key-focus", on);
+  }
+
   function hideTag(): void {
     window.clearTimeout(tagTimer);
     dial.classList.remove("is-tagged");
@@ -214,6 +225,7 @@ export function initRadio(): void {
     stopFollowing();
     markPreset("is-previewed", undefined);
     hideTag();
+    tag.textContent = resting.toFixed(1);
     paintPointer(resting);
     showReadout(tuned);
   }
@@ -225,6 +237,7 @@ export function initRadio(): void {
     stopFollowing();
     markPreset("is-previewed", undefined);
     resting = clampFreq(next);
+    tag.textContent = resting.toFixed(1);
     const hit = nearest(stations, resting);
     const strength = hit ? signal(hit.distance) : 0;
     const station = tunedTo(stations, resting);
@@ -269,7 +282,9 @@ export function initRadio(): void {
     dragging = true;
     dial.classList.add("is-dragging");
     track.setPointerCapture(event.pointerId);
-    slider.focus({ preventScroll: true });
+    pointerFocus = true;
+    slider.focus({ preventScroll: true, focusVisible: false });
+    showKeyFocus(false);
     const at = clampFreq(freqAt(event.clientX));
     const station = tunedTo(stations, at);
     pressed = event.pointerType === "mouse" && station?.kind === "main" ? { station, x: event.clientX } : undefined;
@@ -317,7 +332,15 @@ export function initRadio(): void {
     } else if (event.key === "Enter" && tuned?.href) window.location.assign(tuned.href);
   }
 
+  slider.addEventListener("focus", () => showKeyFocus(!pointerFocus && slider.matches(":focus-visible")));
+  slider.addEventListener("blur", () => {
+    pointerFocus = false;
+    showKeyFocus(false);
+  });
+
   slider.addEventListener("keydown", (event) => {
+    pointerFocus = false;
+    showKeyFocus(true);
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "Enter" || event.key === " ") return activateTuned(event);
     const next = keyStep(mains, resting, event.key);

@@ -111,6 +111,7 @@ Unlit lamps are decorative and `aria-hidden`; every text that carries meaning is
 **Hints.** Static: "Drag the dial, or use the arrow keys. Some frequencies aren't on the label." Main station: "↵ / press preset N to go". Hidden station: "Press the lit lamp to listen." A hidden station the mouse is only passing over: "Click the dial here to tune in."
 
 **Motion and accessibility.**
+- Keyboard focus on the slider draws no box. The dial shows it instead: a soft blue backlight inside the glass edge, a brighter pointer, and the frequency tag held up. Focus that a press on the dial gives the slider shows none of this until a key is used.
 - `prefers-reduced-motion: reduce`: no pointer glide, no static animation, no mark pulse, no fade on the frequency tag.
 - The announcer (`aria-live="polite"`, visually hidden) gets the readout only when the pointer settles: on pointer release, or 250 ms after the last key.
 

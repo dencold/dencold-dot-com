@@ -118,6 +118,7 @@ const ticks = Array.from({ length: (MAX_FREQ - MIN_FREQ) * 5 + 1 }, (_, index) =
     border: 1px solid var(--tuner-edge);
     border-radius: 6px;
     box-shadow: inset 0 2px 24px rgb(0 0 0 / 0.9);
+    transition: box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .tuner__dial {
@@ -164,11 +165,32 @@ const ticks = Array.from({ length: (MAX_FREQ - MIN_FREQ) * 5 + 1 }, (_, index) =
     cursor: ew-resize;
   }
 
-  .tuner__slider:focus-visible,
   .tuner__preset:focus-visible,
   .tuner__listen:focus-visible {
     outline: 2px solid var(--tuner-glow);
     outline-offset: 4px;
+  }
+
+  /* The slider draws no box: radio.ts sets .is-key-focus and the dial itself
+     shows focus (glass backlight, brighter pointer, frequency tag). */
+  .tuner__slider:focus-visible {
+    outline: none;
+  }
+
+  .tuner.is-key-focus .tuner__panel {
+    border-color: rgb(127 200 255 / 0.45);
+    box-shadow:
+      inset 0 2px 24px rgb(0 0 0 / 0.9),
+      inset 0 0 0 1px rgb(127 200 255 / 0.5),
+      inset 0 0 36px rgb(46 139 255 / 0.4);
+  }
+
+  .tuner.is-key-focus .tuner__pointer {
+    box-shadow: 0 0 6px #fff, 0 0 16px var(--tuner-pointer-glow), 0 0 34px rgb(255 190 110 / 0.85);
+  }
+
+  .tuner.is-key-focus .tuner__tag {
+    opacity: 1;
   }
 
   .tuner__numbers {
@@ -622,6 +644,7 @@ const ticks = Array.from({ length: (MAX_FREQ - MIN_FREQ) * 5 + 1 }, (_, index) =
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .tuner__panel,
     .tuner__pointer,
     .tuner__preset,
     .tuner__tag,
