@@ -23,6 +23,6 @@ sections:
 
       - [Resume](/resume/dennis-coldwell.pdf)
       - [GitHub profile](https://github.com/dencold)
-      - [LinkedIn profile](https://www.linkedin.com/in/dcold)
+      - [LinkedIn profile](https://www.linkedin.com/in/dencold)
       - [X profile](https://x.com/dencold)
 ---

@@ -3,7 +3,7 @@ name: Dennis Coldwell
 role: Writes dencold
 photo: /images/people/dennis-coldwell.webp
 photoAlt: Black-and-white portrait of Dennis Coldwell outdoors, with trees behind.
-bio: Engineering leader in Berkeley, CA. Trying to leave things better than I found them.
+bio: Engineering leader in Berkeley, CA. Striving to leave things better than I found them.
 links:
   - label: GitHub
     href: https://github.com/dencold
