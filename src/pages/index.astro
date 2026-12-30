@@ -115,6 +115,19 @@ const more = [
     --tuner-muted: #9aa3ad;
     --tuner-readout: #cfe6f7;
     --tuner-readout-muted: #8aa0b2;
+    /* The plum chassis the glass sits in, and its preset keys. */
+    --tuner-chassis-top: #26223b;
+    --tuner-chassis-bottom: #161325;
+    --tuner-chassis-edge: #373350;
+    --tuner-chassis-text: #c9c3b6;
+    --tuner-key-top: #1c1f24;
+    --tuner-key-bottom: #0f1114;
+    --tuner-key-edge: #2a2e35;
+    --tuner-key-pressed-edge: #5a4526;
+    --tuner-key-text: #ece6d8;
+    --tuner-key-text-tuned: #fff6e6;
+    /* The blog's accent; color-scheme is pinned dark above, so this is its dark value. */
+    --tuner-wordmark: var(--color-accent);
 
     box-sizing: border-box;
     min-block-size: 100dvh;
@@ -137,6 +150,19 @@ const more = [
     margin-block-start: clamp(0px, 4dvh, 2rem);
   }
 
+  /* The preset keys made the tuner taller; on a laptop-height window, close
+     up the spacing so the footer still lands on the first screen. */
+  @media (min-width: 40.01rem) and (max-height: 62rem) {
+    .radio {
+      gap: var(--space-l);
+      padding-block: var(--space-l) var(--space-m);
+    }
+
+    .radio > :global(.tuner) {
+      margin-block-start: 0;
+    }
+  }
+
   .radio__callsign {
     display: grid;
     justify-items: center;
@@ -151,7 +177,7 @@ const more = [
     font-weight: 400;
     letter-spacing: -0.02em;
     line-height: 1;
-    color: var(--tuner-text);
+    color: var(--tuner-wordmark);
   }
 
   .radio__id {
