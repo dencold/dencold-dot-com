@@ -1,0 +1,69 @@
+---
+// The line under the tuner: what the pointer is tuned to, a hint, and on a
+// hidden station a link to its site. radio.ts rewrites it as the pointer
+// moves; the announcer carries the settled result to screen readers, so a
+// drag doesn't read out every step.
+import type { DialStation } from "./tuning";
+
+interface Props {
+  station: DialStation;
+}
+
+const { station } = Astro.props;
+---
+
+<div class="readout">
+  <p class="readout__line">
+    <span class="readout__tag" data-readout-tag>Now tuned</span>
+    <span data-readout-text>{station.freq.toFixed(1)} {station.label} — {station.nowPlaying}</span>
+  </p>
+  <p class="readout__hint" data-readout-hint></p>
+  <a class="readout__site" data-site href="https://example.com" target="_blank" rel="noopener" hidden>station site ↗</a>
+  <p class="visually-hidden" data-announce aria-live="polite"></p>
+</div>
+
+<style>
+  .readout {
+    min-block-size: 6rem;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--space-2xs);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .readout__line {
+    max-inline-size: 42rem;
+    margin: 0;
+    line-height: 1.7;
+    color: var(--tuner-readout);
+  }
+
+  .readout__tag {
+    margin-inline-end: var(--space-xs);
+    color: var(--tuner-readout-muted);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .readout__hint {
+    min-block-size: 1.5em;
+    margin: 0;
+    font-size: var(--step--2);
+    color: var(--tuner-readout-muted);
+  }
+
+  .readout__site {
+    display: inline-block;
+    padding-block: var(--space-2xs);
+    min-block-size: 44px;
+    box-sizing: border-box;
+    color: var(--tuner-glow);
+  }
+
+  .readout__site[hidden] {
+    display: none;
+  }
+</style>

@@ -26,6 +26,8 @@ interface Props {
   tags?: string[];
   /** Where the page really lives, when it was published elsewhere first. */
   canonical?: string;
+  /** Leave out the site header and footer: for a page that is its own navigation, like the home page. */
+  bare?: boolean;
 }
 
 const {
@@ -41,6 +43,7 @@ const {
   author,
   tags = [],
   canonical: canonicalOverride,
+  bare = false,
 } = Astro.props;
 
 const pageTitle = bareTitle ? plain(title) : fill(site.titleTemplate, { title: plain(title), site: site.name });
@@ -107,11 +110,11 @@ const preloads = preloadNames
   </head>
   <body>
     <Scripts placement="body-start" />
-    <Header />
+    {!bare && <Header />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    {!bare && <Footer />}
     <Scripts placement="body-end" />
   </body>
 </html>
