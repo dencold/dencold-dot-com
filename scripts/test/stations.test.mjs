@@ -37,3 +37,12 @@ test("rejects http stream and site addresses", () => {
   assert.throws(() => validateStations([station({ stream: "http://stream.example.org/kalx.mp3" })]), /"stream" must start with https:\/\//);
   assert.throws(() => validateStations([station({ site: "http://kalx.berkeley.edu" })]), /"site" must start with https:\/\//);
 });
+
+test("rejects addresses that are https in name only", () => {
+  assert.throws(() => validateStations([station({ stream: "https://" })]), /"stream" is not a valid address/);
+  assert.throws(() => validateStations([station({ site: "https://exa mple.com" })]), /"site" is not a valid address/);
+});
+
+test("accepts exactly the maximum number of stations", () => {
+  assert.equal(validateStations(Array.from({ length: 8 }, () => station())).length, 8);
+});

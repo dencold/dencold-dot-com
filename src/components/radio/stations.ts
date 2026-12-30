@@ -15,6 +15,16 @@ const FILE = "src/data/stations.json";
 const FIELDS = ["name", "stream", "site", "place", "note"] as const;
 const SECURE = ["stream", "site"] as const;
 
+// An address that merely starts with https:// can still fail to parse, which
+// would throw in the browser instead of at build time.
+function parseUrl(value: string): URL | undefined {
+  try {
+    return new URL(value);
+  } catch {
+    return undefined;
+  }
+}
+
 export function validateStations(raw: unknown): StreamStation[] {
   if (!Array.isArray(raw)) throw new Error(`${FILE} must be a list of stations.`);
   if (raw.length < 1 || raw.length > MAX_STATIONS) {
@@ -32,7 +42,9 @@ export function validateStations(raw: unknown): StreamStation[] {
     }
     // Browsers refuse http audio on an https page, so an http stream would never play.
     for (const field of SECURE) {
-      if (!clean[field].startsWith("https://")) throw new Error(`${where}: "${field}" must start with https://.`);
+      const url = parseUrl(clean[field]);
+      if (!url || url.host === "") throw new Error(`${where}: "${field}" is not a valid address.`);
+      if (url.protocol !== "https:") throw new Error(`${where}: "${field}" must start with https://.`);
     }
     return clean as unknown as StreamStation;
   });
