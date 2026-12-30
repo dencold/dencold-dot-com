@@ -3,16 +3,26 @@ title: About
 description: Dennis Coldwell is a software engineer in Berkeley, California.
 image: /images/share.jpg
 sections:
-  - type: intro
-    layout: portrait
-    image: /images/people/dennis-coldwell.webp
-    imageAlt: Black-and-white portrait of Dennis Coldwell outdoors.
-    eyebrow: About
-    heading: Trying to leave things *better than I found them*.
-    text: Software engineer, ski patroller, bike rider and college radio DJ.
   - type: author
     author: dennis-coldwell
+    text: >-
+      Dennis is a software engineer with over 15 years of experience working in multiple industries.
+      He loves living in California and feels lucky to live in a place surrounded by so much natural beauty.
+      In the winter, you'll find him most weekends in the Tahoe Basin skiing at [Homewood Mountain](http://skihomewood.com/),
+      where he volunteers as a member of the [National Ski Patrol](http://www.nsp.org/).
+      During the summer, he's often on his bike [exploring](https://www.strava.com/athletes/dencold) the Bay Area.
+      He is also a volunteer DJ and producer at the mighty [90.7 KALX](http://kalx.berkeley.edu/) radio station.
+      He lives in Berkeley with his wife, son, and their pet cat, Mochi.
     cta:
       label: Resume (PDF)
       href: /resume/dennis-coldwell.pdf
+  - type: rich-text
+    heading: Employment status
+    text: |-
+      Dennis is currently available for hire. You can find out more about him through these resources:
+
+      - [Resume](/resume/dennis-coldwell.pdf)
+      - [GitHub profile](https://github.com/dencold)
+      - [LinkedIn profile](https://www.linkedin.com/in/dcold)
+      - [X profile](https://x.com/dencold)
 ---
