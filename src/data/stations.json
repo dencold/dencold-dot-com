@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Placeholder One",
+    "stream": "https://example.com/placeholder-1.mp3",
+    "site": "https://example.com",
+    "place": "Nowhere, CA",
+    "note": "Stand-in until the real list arrives."
+  },
+  {
+    "name": "Placeholder Two",
+    "stream": "https://example.com/placeholder-2.mp3",
+    "site": "https://example.com",
+    "place": "Nowhere, CA",
+    "note": "Stand-in until the real list arrives."
+  },
+  {
+    "name": "Placeholder Three",
+    "stream": "https://example.com/placeholder-3.mp3",
+    "site": "https://example.com",
+    "place": "Nowhere, CA",
+    "note": "Stand-in until the real list arrives."
+  },
+  {
+    "name": "Placeholder Four",
+    "stream": "https://example.com/placeholder-4.mp3",
+    "site": "https://example.com",
+    "place": "Nowhere, CA",
+    "note": "Stand-in until the real list arrives."
+  },
+  {
+    "name": "Placeholder Five",
+    "stream": "https://example.com/placeholder-5.mp3",
+    "site": "https://example.com",
+    "place": "Nowhere, CA",
+    "note": "Stand-in until the real list arrives."
+  }
+]
