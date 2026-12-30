@@ -31,7 +31,7 @@ const SLOTS = {
   graciela_hasper: { path: "/images/blog/graciela-hasper.webp", ratio: 3 / 2, width: 880 },
   "tree-dependencies": { path: "/images/blog/tree-dependencies.webp", ratio: 3 / 2, width: 1600, share: true },
   "dennis-coldwell": { path: "/images/people/dennis-coldwell.webp", ratio: 4 / 5, width: 400, position: "north" },
-  "jackson-hole": { path: "/images/site/jackson-hole.webp", ratio: 16 / 9, width: 1400 },
+  "sugar-bowl-palisades": { path: "/images/site/sugar-bowl-palisades.webp", ratio: 16 / 9, width: 1920 },
 };
 
 const args = process.argv.slice(2);

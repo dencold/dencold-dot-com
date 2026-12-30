@@ -55,12 +55,12 @@
       400
     ]
   },
-  "/images/site/jackson-hole.webp": {
-    "width": 1400,
-    "height": 788,
+  "/images/site/sugar-bowl-palisades.webp": {
+    "width": 1920,
+    "height": 1080,
     "widths": [
-      700,
-      1400
+      960,
+      1920
     ]
   }
 }

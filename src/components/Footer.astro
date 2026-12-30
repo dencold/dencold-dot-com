@@ -1,12 +1,13 @@
 ---
 // Site footer: the name and tagline set large, the link columns from
 // src/data/navigation.json, social links and the closing line from
-// src/data/site.json. Behind it, the Tetons under a dark wash, with the page
-// colour cut into a ridge along the top edge.
+// src/data/site.json. Behind it, Sugar Bowl's Palisades (used with
+// permission) under a dark wash, with the page colour cut into a ridge along
+// the top edge.
 import { imageAttributes, labels, navigation, site, withBase } from "../lib/site";
 
 const year = new Date().getUTCFullYear();
-const photo = imageAttributes("/images/site/jackson-hole.webp", "100vw");
+const photo = imageAttributes("/images/site/sugar-bowl-palisades.webp", "100vw");
 ---
 
 <footer class="site-footer tone-inverse">
@@ -94,12 +95,15 @@ const photo = imageAttributes("/images/site/jackson-hole.webp", "100vw");
     z-index: -1;
     background: linear-gradient(
       180deg,
-      color-mix(in oklch, var(--color-inverse-background) 55%, transparent) 0%,
-      color-mix(in oklch, var(--color-inverse-background) 80%, transparent) 30%,
+      color-mix(in oklch, var(--color-inverse-background) 70%, transparent) 0%,
+      color-mix(in oklch, var(--color-inverse-background) 82%, transparent) 30%,
       color-mix(in oklch, var(--color-inverse-background) 88%, transparent) 100%
     );
   }
 
+  /* Across the full width, kept to the top and the left-hand side of the
+     frame, so the summit sits under the tallest peaks and the crop falls in
+     the trees. */
   .site-footer__photo {
     position: absolute;
     inset: 0;
@@ -108,7 +112,7 @@ const photo = imageAttributes("/images/site/jackson-hole.webp", "100vw");
     block-size: 100%;
     max-inline-size: none;
     object-fit: cover;
-    object-position: center 32%;
+    object-position: left top;
   }
 
   .site-footer__ridge {
@@ -219,7 +223,26 @@ const photo = imageAttributes("/images/site/jackson-hole.webp", "100vw");
     }
   }
 
+  /* Once the name sits beside the links, the footer is taller, so more of the
+     cliffs show above them. The text sits at the bottom, so the wash can stay
+     light over the top of the photo and darken only where the words start. */
   @media (min-width: 72rem) {
+    .site-footer {
+      display: grid;
+      align-content: end;
+      min-block-size: 37.5rem;
+    }
+
+    .site-footer::before {
+      background: linear-gradient(
+        180deg,
+        color-mix(in oklch, var(--color-inverse-background) 35%, transparent) 0%,
+        color-mix(in oklch, var(--color-inverse-background) 55%, transparent) 30%,
+        color-mix(in oklch, var(--color-inverse-background) 84%, transparent) 50%,
+        color-mix(in oklch, var(--color-inverse-background) 88%, transparent) 100%
+      );
+    }
+
     .site-footer__inner {
       grid-template-columns: 5fr 7fr;
       align-items: start;
