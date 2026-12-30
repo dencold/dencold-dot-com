@@ -54,5 +54,13 @@
       200,
       400
     ]
+  },
+  "/images/site/jackson-hole.webp": {
+    "width": 1400,
+    "height": 788,
+    "widths": [
+      700,
+      1400
+    ]
   }
 }

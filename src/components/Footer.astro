@@ -1,13 +1,19 @@
 ---
 // Site footer: the name and tagline set large, the link columns from
 // src/data/navigation.json, social links and the closing line from
-// src/data/site.json.
-import { labels, navigation, site, withBase } from "../lib/site";
+// src/data/site.json. Behind it, the Tetons under a dark wash, with the page
+// colour cut into a ridge along the top edge.
+import { imageAttributes, labels, navigation, site, withBase } from "../lib/site";
 
 const year = new Date().getUTCFullYear();
+const photo = imageAttributes("/images/site/jackson-hole.webp", "100vw");
 ---
 
 <footer class="site-footer tone-inverse">
+  <img class="site-footer__photo" {...photo} alt="" loading="lazy" decoding="async" />
+  <svg class="site-footer__ridge" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 0 L0 108 L70 80 L130 98 L200 52 L250 72 L320 30 L380 62 L450 44 L520 88 L590 60 L660 96 L740 40 L800 16 L850 52 L910 34 L980 78 L1050 58 L1120 92 L1190 64 L1260 86 L1330 56 L1390 82 L1440 70 L1440 0 Z" />
+  </svg>
   <div class="container site-footer__inner">
     <div class="site-footer__intro">
       <a class="site-footer__name" href={withBase("/")}>{site.name}</a>
@@ -70,9 +76,48 @@ const year = new Date().getUTCFullYear();
 
 <style>
   .site-footer {
+    --ridge-height: clamp(3.5rem, 1.6rem + 7vw, 8.75rem);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     margin-block-start: var(--space-section);
-    padding-block: var(--space-2xl) var(--space-l);
+    padding-block: calc(var(--ridge-height) + var(--space-xl)) var(--space-l);
     font-size: var(--step--1);
+  }
+
+  /* The wash is darkest where the links sit, so the muted text keeps 4.5:1
+     even over the snow in the lower half of the photo. */
+  .site-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--color-inverse-background) 55%, transparent) 0%,
+      color-mix(in oklch, var(--color-inverse-background) 80%, transparent) 30%,
+      color-mix(in oklch, var(--color-inverse-background) 88%, transparent) 100%
+    );
+  }
+
+  .site-footer__photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+    object-position: center 32%;
+  }
+
+  .site-footer__ridge {
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: var(--ridge-height);
+    fill: var(--color-background);
   }
 
   .site-footer__inner {
@@ -95,6 +140,10 @@ const year = new Date().getUTCFullYear();
     letter-spacing: var(--tracking-display);
     line-height: 0.95;
     text-decoration: none;
+  }
+
+  .site-footer a.site-footer__name {
+    color: var(--tone-accent);
   }
 
   .site-footer__tagline {
