@@ -66,6 +66,11 @@ const ticks = Array.from({ length: (MAX_FREQ - MIN_FREQ) * 5 + 1 }, (_, index) =
   <Readout station={start} />
 </div>
 
+<script>
+  import { initRadio } from "./radio";
+  initRadio();
+</script>
+
 <style>
   .tuner {
     display: grid;
