@@ -129,6 +129,14 @@ const more = [
     color: var(--tuner-text);
   }
 
+  /* Anchored to the top of its row, not centred: the readout below the panel
+     changes height, and centring would move the panel with it. The fixed
+     offset stands in for the centring; the readout grows downward only. */
+  .radio > :global(.tuner) {
+    align-self: start;
+    margin-block-start: clamp(0px, 4dvh, 2rem);
+  }
+
   .radio__callsign {
     display: grid;
     justify-items: center;
