@@ -1,6 +1,7 @@
 // The tuning layer of the home page. The slider region over the scale tunes by
 // drag or keys; letting go near a station snaps onto it; the lamps follow the
-// signal. Hovering or focusing a station preset only previews it. On a hidden station the ON AIR lamp becomes the play button.
+// signal. A mouse over the dial, or hovering or focusing a station preset, only
+// previews: the pointer follows, wearing a frequency tag, and returns on leave. On a hidden station the ON AIR lamp becomes the play button.
 // Tuning never navigates: the preset links in Dial.astro do that, and they
 // work without any of this. Each preset key and its marker on the scale light together.
 import { clampFreq, freqToRatio, keyStep, nearest, ratioToFreq, signal, snap, tunedTo, type DialStation } from "./tuning";
@@ -8,11 +9,14 @@ import { createPlayer, type PlayerState } from "./player";
 
 /** How long key presses have to pause before the readout is announced. */
 const SETTLE_MS = 250;
+/** How long the pointer's frequency tag stays up after the pointer stops. */
+const TAG_MS = 800;
 
 const HINTS = {
   static: "Drag the dial, or use the arrow keys. Some frequencies aren't on the label.",
   main: (preset: number) => `↵ / press preset ${preset} to go`,
   hidden: "Press the lit lamp to listen.",
+  hiddenPreview: "Click the dial here to tune in.",
 };
 
 const LISTEN_LABELS: Record<PlayerState, string> = {
@@ -49,6 +53,7 @@ export function initRadio(): void {
   const hint = required<HTMLElement>(dial, "[data-readout-hint]");
   const siteLink = required<HTMLAnchorElement>(dial, "a[data-site]");
   const announcer = required<HTMLElement>(dial, "[data-announce]");
+  const tag = required<HTMLElement>(dial, "[data-tag]");
   const links = new Map([...dial.querySelectorAll<HTMLAnchorElement>("a[data-station]")].map((link) => [link.dataset.station ?? "", link]));
   const marks = new Map([...dial.querySelectorAll<HTMLElement>("[data-mark]")].map((mark) => [mark.dataset.mark ?? "", mark]));
   const presetMarks = new Map(
@@ -61,15 +66,17 @@ export function initRadio(): void {
     for (const [presetId, mark] of presetMarks) mark.classList.toggle(className, presetId === id);
   }
 
-  // `resting` is where the tuner is set (drag, keys). Hovering or focusing a station
-  // preset only previews it: the pointer and readout visit it, everything else
-  // (lamps, player, Listen lamp) keeps following `resting`.
+  // `resting` is where the tuner is set (drag, keys). A mouse over the dial, or
+  // hovering or focusing a station preset, only previews: the pointer and readout
+  // visit `previewing`, everything else (lamps, player, Listen lamp) keeps
+  // following `resting`.
   let resting = clampFreq(Number(dial.dataset.initial ?? 89.3));
   let tuned: DialStation | undefined;
-  let previewing: DialStation | undefined;
+  let previewing: number | undefined;
   let rendered = false;
   let dragging = false;
   let settleTimer: number | undefined;
+  let tagTimer: number | undefined;
 
   slider.setAttribute("role", "slider");
   slider.setAttribute("aria-label", "Tuner");
@@ -113,19 +120,21 @@ export function initRadio(): void {
     return `${station.freq.toFixed(1)} · you found something: ${station.label}, ${station.place} — ${station.nowPlaying}`;
   }
 
-  function describe(station: DialStation | undefined): { tag: string; text: string; hint: string } {
-    if (!station) return { tag: "Searching", text: `${resting.toFixed(1)} · · · static · · ·`, hint: HINTS.static };
+  function describe(station: DialStation | undefined, at = resting): { tag: string; text: string; hint: string } {
+    if (!station) return { tag: "Searching", text: `${at.toFixed(1)} · · · static · · ·`, hint: HINTS.static };
     if (station.kind === "main") {
       const preset = mains.findIndex((candidate) => candidate.id === station.id) + 1;
       return { tag: "Now tuned", text: `${station.freq.toFixed(1)} ${station.label} — ${station.nowPlaying}`, hint: HINTS.main(preset) };
     }
+    // A hidden station the mouse is only passing over isn't tuned, so its lamp isn't lit yet.
+    if (station.id !== tuned?.id) return { tag: "Now tuned", text: foundText(station), hint: HINTS.hiddenPreview };
     const text =
       player.state === "error" && station.site ? `off the air right now — listen at ${new URL(station.site).host} ↗` : foundText(station);
     return { tag: "Now tuned", text, hint: HINTS.hidden };
   }
 
-  function showReadout(station: DialStation | undefined): void {
-    const lines = describe(station);
+  function showReadout(station: DialStation | undefined, at = resting): void {
+    const lines = describe(station, at);
     readoutTag.textContent = lines.tag;
     readoutText.textContent = lines.text;
     hint.textContent = lines.hint;
@@ -158,17 +167,38 @@ export function initRadio(): void {
     dial.style.setProperty("--static", String(1 - (hit ? signal(hit.distance) : 0)));
   }
 
+  /** Puts the frequency tag over the pointer, then fades it once the pointer has been still for a moment. */
+  function showTag(at: number): void {
+    tag.textContent = at.toFixed(1);
+    dial.classList.add("is-tagged");
+    window.clearTimeout(tagTimer);
+    tagTimer = window.setTimeout(hideTag, TAG_MS);
+  }
+
+  function hideTag(): void {
+    window.clearTimeout(tagTimer);
+    dial.classList.remove("is-tagged");
+  }
+
+  function previewFreq(at: number): void {
+    const station = tunedTo(stations, at);
+    previewing = at;
+    markPreset("is-previewed", station?.kind === "main" ? station.id : undefined);
+    paintPointer(at);
+    showReadout(station, at);
+    showTag(at);
+  }
+
   function previewStation(station: DialStation): void {
-    previewing = station;
-    markPreset("is-previewed", station.id);
-    paintPointer(station.freq);
-    showReadout(station);
+    previewFreq(station.freq);
   }
 
   function endPreview(): void {
     if (!previewing) return;
     previewing = undefined;
+    dial.classList.remove("is-following");
     markPreset("is-previewed", undefined);
+    hideTag();
     paintPointer(resting);
     showReadout(tuned);
   }
@@ -177,6 +207,7 @@ export function initRadio(): void {
     // Real tuning input supersedes any preview, which left its text in the readout.
     const hadPreview = previewing !== undefined;
     previewing = undefined;
+    dial.classList.remove("is-following");
     markPreset("is-previewed", undefined);
     resting = clampFreq(next);
     const hit = nearest(stations, resting);
@@ -225,10 +256,23 @@ export function initRadio(): void {
     track.setPointerCapture(event.pointerId);
     slider.focus({ preventScroll: true });
     tune(freqAt(event.clientX), { announce: false });
+    showTag(resting);
   });
 
   track.addEventListener("pointermove", (event) => {
-    if (dragging) tune(freqAt(event.clientX), { announce: false });
+    if (dragging) {
+      tune(freqAt(event.clientX), { announce: false });
+      showTag(resting);
+      return;
+    }
+    // Only a mouse hovers; touch and pen move the pointer by dragging.
+    if (event.pointerType !== "mouse" || (event.target as Element).closest("a, button")) return;
+    dial.classList.add("is-following");
+    previewFreq(clampFreq(freqAt(event.clientX)));
+  });
+
+  track.addEventListener("pointerleave", () => {
+    if (!dragging) endPreview();
   });
 
   const release = (): void => {
@@ -254,6 +298,7 @@ export function initRadio(): void {
     if (next === undefined) return;
     event.preventDefault();
     tune(next, { announce: false });
+    showTag(resting);
     settleSoon();
   });
 

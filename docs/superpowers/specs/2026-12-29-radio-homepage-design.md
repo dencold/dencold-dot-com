@@ -97,6 +97,8 @@ Unlit lamps are decorative and `aria-hidden`; every text that carries meaning is
 
 **Layer 2: tuner.** An invisible slider region over the numbers and rail is the focusable `role="slider"` (`aria-valuemin` 88, `aria-valuemax` 108, `aria-valuenow`, `aria-valuetext` such as "96.5, Topics", "92.0, static" or "91.7, a hidden station"). It never covers the station links.
 - Pointer: press anywhere on the dial (outside a link) to jump the pointer there and keep dragging; pointer capture keeps the drag.
+- Mouse hover: over the glass, the pointer follows the cursor and the readout shows what it passes (static, a main station, or a hidden station's "you found something" line), while the lamps, the pressed preset and the Listen lamp keep following the tuned station. Leaving the dial returns the pointer and readout to the tuned frequency. Hover never tunes and is never announced; touch and pen move the pointer only by dragging.
+- Frequency tag: a small Martian Mono label (`94.1`) rides above the pointer whenever it moves (hover, drag, keys, preset previews), and fades 800 ms after it stops, or at once when the mouse leaves the dial. Decorative (`aria-hidden`); the slider's `aria-valuetext` carries the frequency.
 - Keyboard: ←/→ ±0.1 MHz; PageUp/PageDown to the next or previous **main** station, so hidden ones are only found by tuning; Home/End to 88.0/108.0; Enter opens the tuned main station; Enter or Space on a hidden station toggles listening.
 - No wheel tuning: there is no wheel on this tuner, and keys plus drag cover it.
 
@@ -106,10 +108,10 @@ Unlit lamps are decorative and `aria-hidden`; every text that carries meaning is
 - On pointer release inside a capture radius, the pointer eases to the exact frequency. Keys don't snap, so stepping off a station works.
 - Tuning a main station with the slider never navigates; the hint reads `↵ / press preset 1 to go`, with that station's preset number.
 
-**Hints.** Static: "Drag the dial, or use the arrow keys. Some frequencies aren't on the label." Main station: "↵ / press preset N to go". Hidden station: "Press the lit lamp to listen."
+**Hints.** Static: "Drag the dial, or use the arrow keys. Some frequencies aren't on the label." Main station: "↵ / press preset N to go". Hidden station: "Press the lit lamp to listen." A hidden station the mouse is only passing over: "Click the dial here to tune in."
 
 **Motion and accessibility.**
-- `prefers-reduced-motion: reduce`: no pointer glide, no static animation, no mark pulse.
+- `prefers-reduced-motion: reduce`: no pointer glide, no static animation, no mark pulse, no fade on the frequency tag.
 - The announcer (`aria-live="polite"`, visually hidden) gets the readout only when the pointer settles: on pointer release, or 250 ms after the last key.
 
 ## 4. Hidden stations and audio
