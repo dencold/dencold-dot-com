@@ -1,8 +1,7 @@
 ---
-// The light/dark switch. The page starts in the reader's system setting; the
-// switch pins the other one and remembers it (localStorage), and Base.astro
-// applies it before the first paint. Without JavaScript the switch stays
-// hidden and the system setting rules.
+// The light/dark switch. The page starts dark; the switch pins the other one
+// and remembers it (localStorage), and Base.astro applies it before the first
+// paint. Without JavaScript the switch stays hidden and the page stays dark.
 import Icon from "./Icon.astro";
 import { labels } from "../lib/site";
 ---
@@ -23,8 +22,7 @@ import { labels } from "../lib/site";
 <script is:inline>
   (() => {
     const root = document.documentElement;
-    const system = matchMedia("(prefers-color-scheme: dark)");
-    const current = () => root.dataset.theme || (system.matches ? "dark" : "light");
+    const current = () => root.dataset.theme || "dark";
     document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
       const sync = () => {
         const dark = current() === "dark";
@@ -33,7 +31,6 @@ import { labels } from "../lib/site";
       };
       button.hidden = false;
       sync();
-      system.addEventListener("change", sync);
       button.addEventListener("click", () => {
         const next = current() === "dark" ? "light" : "dark";
         root.dataset.theme = next;

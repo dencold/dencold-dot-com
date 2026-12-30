@@ -7,8 +7,8 @@
  * the site is a custom property here; components only use these names.
  *
  * LIGHT AND DARK. Every colour is light-dark(<light>, <dark>). The page
- * follows the reader's system setting; the switch in the header pins one
- * (global.css sets color-scheme from it). Each pair below keeps body text at
+ * starts dark; the switch in the header pins one (global.css sets
+ * color-scheme from it). Each pair below keeps body text at
  * least 7:1 and every other text at least 4.5:1 against its ground, in both.
  *
  * Colour roles:

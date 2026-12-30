@@ -5,10 +5,10 @@
  */
 
 /* ── Light and dark ─────────────────────────────────────────────────────── */
-/* The page follows the system; the header's switch pins one (Base.astro sets
-   data-theme before the first paint, so nothing flashes). */
+/* The page starts dark, whatever the system setting; the header's switch pins
+   one (Base.astro sets data-theme before the first paint, so nothing flashes). */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
 :root[data-theme="light"] {
