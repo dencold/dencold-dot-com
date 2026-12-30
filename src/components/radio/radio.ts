@@ -75,10 +75,16 @@ export function initRadio(): void {
   function showPlayer(state: PlayerState): void {
     listenLabel.textContent = LISTEN_LABELS[state];
     listenLabel.classList.toggle("is-red", state === "playing");
-    if (state === "error" && tuned?.kind === "hidden" && tuned.site) {
+    if (tuned?.kind !== "hidden") return;
+    if (state !== "error") readoutText.textContent = foundText(tuned);
+    else if (tuned.site) {
       readoutText.textContent = `off the air right now — listen at ${new URL(tuned.site).host} ↗`;
       announcer.textContent = readoutText.textContent;
     }
+  }
+
+  function foundText(station: DialStation): string {
+    return `${station.freq.toFixed(1)} · you found something: ${station.label}, ${station.place} — ${station.nowPlaying}`;
   }
 
   listenButton.addEventListener("click", () => {
@@ -101,7 +107,7 @@ export function initRadio(): void {
       hint.textContent = HINTS.main;
       return;
     }
-    readoutText.textContent = `${station.freq.toFixed(1)} · you found something: ${station.label}, ${station.place} — ${station.nowPlaying}`;
+    readoutText.textContent = foundText(station);
     hint.textContent = HINTS.hidden;
     if (station.site) {
       siteLink.href = station.site;
