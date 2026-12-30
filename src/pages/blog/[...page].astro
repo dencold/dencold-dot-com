@@ -6,20 +6,19 @@ import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import PostCard from "../../components/PostCard.astro";
 import Pager from "../../components/Pager.astro";
-import { byDate, isPublished, postsByTag, tagUrl, type Post } from "../../lib/blog";
+import { byDate, isPublished, type Post } from "../../lib/blog";
 import { fill, labels, site } from "../../lib/site";
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = (await getCollection("blog", isPublished)).sort(byDate);
-  return paginate(posts, { pageSize: site.blog.pageSize, props: { tags: postsByTag(posts).map((entry) => ({ tag: entry.tag, count: entry.posts.length })) } });
+  return paginate(posts, { pageSize: site.blog.pageSize });
 }) satisfies GetStaticPaths;
 
 interface Props {
   page: Page<Post>;
-  tags: Array<{ tag: string; count: number }>;
 }
 
-const { page: listing, tags } = Astro.props;
+const { page: listing } = Astro.props;
 const first = listing.currentPage === 1;
 const [lead, ...rest] = first ? listing.data : [undefined, ...listing.data];
 const title = first ? labels.blog.title : `${labels.blog.title} — ${fill(labels.blog.pageOf, { current: listing.currentPage, total: listing.lastPage })}`;
@@ -30,17 +29,6 @@ const title = first ? labels.blog.title : `${labels.blog.title} — ${fill(label
     <div class="page-head__inner">
       <h1 class="page-head__title">{labels.blog.title}</h1>
       <p class="lede">{site.tagline}</p>
-      <ul role="list" class="tag-list">
-        {
-          tags.map((entry) => (
-            <li>
-              <a class="tag" href={tagUrl(entry.tag)}>
-                {entry.tag} <span class="tag__count">{entry.count}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
     </div>
   </header>
 
@@ -62,10 +50,6 @@ const title = first ? labels.blog.title : `${labels.blog.title} — ${fill(label
 </Base>
 
 <style>
-  .page-head .tag-list {
-    margin-block-start: var(--space-xs);
-  }
-
   .blog-list__lead {
     padding-block-end: var(--space-xl);
   }
