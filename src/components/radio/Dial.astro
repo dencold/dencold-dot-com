@@ -235,6 +235,7 @@ const ticks = Array.from({ length: (MAX_FREQ - MIN_FREQ) * 5 + 1 }, (_, index) =
   }
 
   .tuner__station:hover,
+  .tuner__station.is-previewed,
   .tuner__station.is-tuned {
     color: var(--tuner-bright);
     text-shadow: 0 0 6px var(--tuner-glow), 0 0 16px var(--tuner-halo), 0 0 28px var(--tuner-halo);

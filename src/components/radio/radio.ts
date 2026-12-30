@@ -1,6 +1,6 @@
 // The tuning layer of the home page. The slider region over the scale tunes by
 // drag or keys; letting go near a station snaps onto it; the lamps follow the
-// signal. On a hidden station the ON AIR lamp becomes the play button.
+// signal. Hovering or focusing a station name only previews it. On a hidden station the ON AIR lamp becomes the play button.
 // Tuning never navigates: the station links in Dial.astro do that, and they
 // work without any of this.
 import { clampFreq, freqToRatio, keyStep, nearest, ratioToFreq, signal, snap, tunedTo, type DialStation } from "./tuning";
@@ -52,8 +52,12 @@ export function initRadio(): void {
   const links = new Map([...dial.querySelectorAll<HTMLAnchorElement>("a[data-station]")].map((link) => [link.dataset.station ?? "", link]));
   const marks = new Map([...dial.querySelectorAll<HTMLElement>("[data-mark]")].map((mark) => [mark.dataset.mark ?? "", mark]));
 
-  let freq = clampFreq(Number(dial.dataset.initial ?? 89.3));
+  // `resting` is where the tuner is set (drag, keys). Hovering or focusing a station
+  // name only previews it: the pointer and readout visit it, everything else
+  // (lamps, player, Listen lamp) keeps following `resting`.
+  let resting = clampFreq(Number(dial.dataset.initial ?? 89.3));
   let tuned: DialStation | undefined;
+  let previewing: DialStation | undefined;
   let rendered = false;
   let dragging = false;
   let settleTimer: number | undefined;
@@ -64,68 +68,112 @@ export function initRadio(): void {
   slider.setAttribute("aria-valuemax", "108");
   slider.tabIndex = 0;
 
-  const player = createPlayer(showPlayer);
+  const player = createPlayer(onPlayerChange);
 
   function showListen(station: DialStation | undefined): void {
     const onHidden = station?.kind === "hidden";
     listenButton.hidden = !onHidden;
     onAirOff.hidden = onHidden;
+    // A hidden button can't keep focus; without this it would fall back to <body>.
+    if (!onHidden && document.activeElement === listenButton) slider.focus({ preventScroll: true });
   }
 
-  function showPlayer(state: PlayerState): void {
+  function listenAction(state: PlayerState, name: string): string {
+    if (state === "connecting") return `Tuning in to ${name}, press to cancel`;
+    if (state === "playing") return `Stop ${name}`;
+    return `Listen to ${name}`;
+  }
+
+  function showListenState(state: PlayerState): void {
     listenLabel.textContent = LISTEN_LABELS[state];
     listenLabel.classList.toggle("is-red", state === "playing");
+    if (tuned?.kind === "hidden") listenButton.setAttribute("aria-label", listenAction(state, tuned.label));
+  }
+
+  function onPlayerChange(state: PlayerState): void {
+    showListenState(state);
     if (tuned?.kind !== "hidden") return;
-    if (state !== "error") readoutText.textContent = foundText(tuned);
-    else if (tuned.site) {
-      readoutText.textContent = `off the air right now — listen at ${new URL(tuned.site).host} ↗`;
-      announcer.textContent = readoutText.textContent;
-    }
+    if (state === "connecting") announcer.textContent = `Tuning in to ${tuned.label}…`;
+    else if (state === "playing") announcer.textContent = `Now playing ${tuned.label}`;
+    else if (state === "error" && tuned.site) announcer.textContent = describe(tuned).text;
+    // A preview owns the readout until it ends; endPreview restores the current state.
+    if (!previewing) showReadout(tuned);
   }
 
   function foundText(station: DialStation): string {
     return `${station.freq.toFixed(1)} · you found something: ${station.label}, ${station.place} — ${station.nowPlaying}`;
   }
 
-  listenButton.addEventListener("click", () => {
-    if (player.state === "connecting" || player.state === "playing") player.stop();
-    else if (tuned?.kind === "hidden") player.play(tuned);
-  });
+  function describe(station: DialStation | undefined): { tag: string; text: string; hint: string } {
+    if (!station) return { tag: "Searching", text: `${resting.toFixed(1)} · · · static · · ·`, hint: HINTS.static };
+    if (station.kind === "main") {
+      return { tag: "Now tuned", text: `${station.freq.toFixed(1)} ${station.label} — ${station.nowPlaying}`, hint: HINTS.main };
+    }
+    const text =
+      player.state === "error" && station.site ? `off the air right now — listen at ${new URL(station.site).host} ↗` : foundText(station);
+    return { tag: "Now tuned", text, hint: HINTS.hidden };
+  }
+
+  function showReadout(station: DialStation | undefined): void {
+    const lines = describe(station);
+    readoutTag.textContent = lines.tag;
+    readoutText.textContent = lines.text;
+    hint.textContent = lines.hint;
+  }
+
+  function toggleListen(): void {
+    if (player.state === "connecting" || player.state === "playing") {
+      player.stop();
+      announcer.textContent = "Stopped";
+    } else if (tuned?.kind === "hidden") player.play(tuned);
+  }
+  listenButton.addEventListener("click", toggleListen);
 
   function render(station: DialStation | undefined): void {
     siteLink.hidden = station?.kind !== "hidden";
     showListen(station);
-    if (!station) {
-      readoutTag.textContent = "Searching";
-      readoutText.textContent = `${freq.toFixed(1)} · · · static · · ·`;
-      hint.textContent = HINTS.static;
-      return;
-    }
-    readoutTag.textContent = "Now tuned";
-    if (station.kind === "main") {
-      readoutText.textContent = `${station.freq.toFixed(1)} ${station.label} — ${station.nowPlaying}`;
-      hint.textContent = HINTS.main;
-      return;
-    }
-    readoutText.textContent = foundText(station);
-    hint.textContent = HINTS.hidden;
-    if (station.site) {
+    if (station?.kind === "hidden" && station.site) {
       siteLink.href = station.site;
       siteLink.textContent = `${new URL(station.site).host} ↗`;
     }
     // Arriving on a station after a failed one starts fresh, with ▶ showing.
-    if (player.state === "error") player.stop();
-    else showPlayer(player.state);
+    if (station?.kind === "hidden" && player.state === "error") player.stop();
+    showListenState(player.state);
+    showReadout(station);
+  }
+
+  function paintPointer(at: number): void {
+    const hit = nearest(stations, at);
+    dial.style.setProperty("--pos", String(freqToRatio(at)));
+    dial.style.setProperty("--static", String(1 - (hit ? signal(hit.distance) : 0)));
+  }
+
+  function previewStation(station: DialStation): void {
+    previewing = station;
+    for (const [id, link] of links) link.classList.toggle("is-previewed", id === station.id);
+    paintPointer(station.freq);
+    showReadout(station);
+  }
+
+  function endPreview(): void {
+    if (!previewing) return;
+    previewing = undefined;
+    for (const link of links.values()) link.classList.remove("is-previewed");
+    paintPointer(resting);
+    showReadout(tuned);
   }
 
   function tune(next: number, { announce }: { announce: boolean }): void {
-    freq = clampFreq(next);
-    const hit = nearest(stations, freq);
+    // Real tuning input supersedes any preview, which left its text in the readout.
+    const hadPreview = previewing !== undefined;
+    previewing = undefined;
+    for (const link of links.values()) link.classList.remove("is-previewed");
+    resting = clampFreq(next);
+    const hit = nearest(stations, resting);
     const strength = hit ? signal(hit.distance) : 0;
-    const station = tunedTo(stations, freq);
+    const station = tunedTo(stations, resting);
 
-    dial.style.setProperty("--pos", String(freqToRatio(freq)));
-    dial.style.setProperty("--static", String(1 - strength));
+    paintPointer(resting);
     tunedLamp.classList.toggle("is-lit", strength > 0.75);
     mutingLamp.classList.toggle("is-lit", strength === 0);
     for (const [id, link] of links) link.classList.toggle("is-tuned", id === station?.id);
@@ -135,11 +183,11 @@ export function initRadio(): void {
     if (player.station && player.station.id !== station?.id) player.stop();
 
     const name = !station ? "static" : station.kind === "main" ? station.label : "a hidden station";
-    slider.setAttribute("aria-valuenow", freq.toFixed(1));
-    slider.setAttribute("aria-valuetext", `${freq.toFixed(1)}, ${name}`);
+    slider.setAttribute("aria-valuenow", resting.toFixed(1));
+    slider.setAttribute("aria-valuetext", `${resting.toFixed(1)}, ${name}`);
 
     // Static text follows every step; a station's text only changes when the station does.
-    if (!rendered || !station || station.id !== tuned?.id) {
+    if (!rendered || hadPreview || !station || station.id !== tuned?.id) {
       tuned = station;
       render(station);
     }
@@ -151,7 +199,7 @@ export function initRadio(): void {
 
   function settleSoon(): void {
     window.clearTimeout(settleTimer);
-    settleTimer = window.setTimeout(() => tune(freq, { announce: true }), SETTLE_MS);
+    settleTimer = window.setTimeout(() => tune(resting, { announce: true }), SETTLE_MS);
   }
 
   const freqAt = (clientX: number): number => {
@@ -177,17 +225,22 @@ export function initRadio(): void {
     if (!dragging) return;
     dragging = false;
     dial.classList.remove("is-dragging");
-    tune(snap(stations, freq), { announce: true });
+    tune(snap(stations, resting), { announce: true });
   };
   track.addEventListener("pointerup", release);
   track.addEventListener("pointercancel", release);
 
+  function activateTuned(event: KeyboardEvent): void {
+    if (event.key === " ") event.preventDefault();
+    if (tuned?.kind === "hidden") {
+      if (!event.repeat) toggleListen();
+    } else if (event.key === "Enter" && tuned?.href) window.location.assign(tuned.href);
+  }
+
   slider.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      if (tuned?.kind === "main" && tuned.href) window.location.assign(tuned.href);
-      return;
-    }
-    const next = keyStep(mains, freq, event.key);
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "Enter" || event.key === " ") return activateTuned(event);
+    const next = keyStep(mains, resting, event.key);
     if (next === undefined) return;
     event.preventDefault();
     tune(next, { announce: false });
@@ -197,11 +250,14 @@ export function initRadio(): void {
   for (const [id, link] of links) {
     const station = stations.find((candidate) => candidate.id === id);
     if (!station) continue;
-    link.addEventListener("pointerenter", () => {
-      if (!dragging) tune(station.freq, { announce: false });
-    });
-    link.addEventListener("focus", () => tune(station.freq, { announce: false }));
+    const preview = (): void => {
+      if (!dragging) previewStation(station);
+    };
+    link.addEventListener("pointerenter", preview);
+    link.addEventListener("focus", preview);
+    link.addEventListener("pointerleave", endPreview);
+    link.addEventListener("blur", endPreview);
   }
 
-  tune(freq, { announce: false });
+  tune(resting, { announce: false });
 }
