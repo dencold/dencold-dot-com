@@ -1,0 +1,16 @@
+[
+  {
+    "name": "KEXP",
+    "stream": "https://kexp.streamguys1.com/kexp160.aac",
+    "site": "https://www.kexp.org/",
+    "place": "Seattle, WA",
+    "note": "where the music matters"
+  },
+  {
+    "name": "KALX",
+    "stream": "https://stream.kalx.berkeley.edu:8443/kalx-320.aac",
+    "site": "https://kalx.berkeley.edu/",
+    "place": "Berkeley, CA",
+    "note": "Cal's radio station, I dj'd here pre-kids"
+  }
+]

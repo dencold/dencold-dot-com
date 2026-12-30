@@ -1,6 +1,7 @@
 ---
-// Every entry in src/content/pages/ becomes a page: index.md is "/",
-// about.md is "/about/", a/b.md is "/a/b/". 404.md is rendered by 404.astro.
+// Every entry in src/content/pages/ becomes a page: about.md is "/about/",
+// a/b.md is "/a/b/". The home page is src/pages/index.astro and 404.md is
+// rendered by 404.astro.
 import { getCollection, type CollectionEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
 import PageEntry from "../components/PageEntry.astro";
@@ -20,6 +21,6 @@ interface Props {
 const { page } = Astro.props;
 ---
 
-<Base title={page.data.title} description={page.data.description} image={page.data.image} noindex={page.data.noindex} bareTitle={page.id === "index"}>
+<Base title={page.data.title} description={page.data.description} image={page.data.image} noindex={page.data.noindex}>
   <PageEntry page={page} />
 </Base>

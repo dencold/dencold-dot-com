@@ -1,0 +1,414 @@
+---
+// The tuner panel, after the dial window of a 1970s hi-fi receiver. Without
+// JavaScript it is three station links under a printed scale; radio.ts makes
+// it tunable and lights the lamps. The hidden stations are the small marks on
+// the rail, never labelled.
+import Readout from "./Readout.astro";
+import { MIN_FREQ, MAX_FREQ, freqToRatio, type DialStation } from "./tuning";
+
+interface Props {
+  stations: DialStation[];
+  initial: number;
+}
+
+const { stations, initial } = Astro.props;
+const main = stations.filter((station) => station.kind === "main");
+const hidden = stations.filter((station) => station.kind === "hidden");
+const start = main.find((station) => station.freq === initial) ?? main[0];
+const numbers = Array.from({ length: (MAX_FREQ - MIN_FREQ) / 2 + 1 }, (_, index) => MIN_FREQ + index * 2);
+const ticks = Array.from({ length: (MAX_FREQ - MIN_FREQ) * 5 + 1 }, (_, index) => ({ freq: MIN_FREQ + index / 5, major: index % 5 === 0 }));
+---
+
+<div class="tuner" data-dial data-stations={JSON.stringify(stations)} data-initial={initial} style={`--pos: ${freqToRatio(initial)}; --static: 0`}>
+  <div class="tuner__panel">
+    <div class="tuner__dial" data-track>
+      <span class="tuner__band" aria-hidden="true">FM</span>
+      <div class="tuner__scale" data-scale>
+        <div class="tuner__slider" data-slider></div>
+        <div class="tuner__numbers" aria-hidden="true">
+          {
+            numbers.map((freq) => (
+              <span class:list={["tuner__number", { "tuner__number--minor": (freq - MIN_FREQ) % 4 !== 0 }]} style={`--at: ${freqToRatio(freq)}`}>
+                {freq}
+              </span>
+            ))
+          }
+        </div>
+        <div class="tuner__rail" aria-hidden="true">
+          {ticks.map((tick) => <span class:list={["tuner__tick", { "tuner__tick--major": tick.major }]} style={`--at: ${freqToRatio(tick.freq)}`} />)}
+          {hidden.map((station) => <span class="tuner__mark" data-mark={station.id} style={`--at: ${freqToRatio(station.freq)}`} />)}
+        </div>
+        <nav class="tuner__stations" aria-label="Sections">
+          {
+            main.map((station) => (
+              <a class:list={["tuner__station", { "is-tuned": station === start }]} href={station.href} data-station={station.id} style={`--at: ${freqToRatio(station.freq)}`}>
+                {station.label}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="tuner__pointer" data-needle aria-hidden="true"></div>
+      </div>
+      <div class="tuner__static" data-static aria-hidden="true"></div>
+    </div>
+
+    <div class="tuner__lamps">
+      <span class="tuner__lamp is-lit" data-lamp="tuned" aria-hidden="true">Tuned</span>
+      <span class="tuner__lamp tuner__lamp--blank" aria-hidden="true"></span>
+      <span class="tuner__lamp" data-lamp="muting" aria-hidden="true">Muting</span>
+      <span class="tuner__lamp tuner__lamp--blank" aria-hidden="true"></span>
+      <span class="tuner__lamp" data-onair-off aria-hidden="true">On air</span>
+      <button class="tuner__listen" type="button" data-listen hidden>
+        <span class="tuner__lamp is-lit" data-listen-label>▶ Listen</span>
+      </button>
+    </div>
+  </div>
+  <Readout station={start} />
+</div>
+
+<script>
+  import { initRadio } from "./radio";
+  initRadio();
+</script>
+
+<style>
+  .tuner {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .tuner__panel {
+    box-sizing: border-box;
+    padding: 36px 64px 28px;
+    background: var(--tuner-panel);
+    border: 1px solid var(--tuner-edge);
+    border-radius: 6px;
+    box-shadow: inset 0 2px 24px rgb(0 0 0 / 0.9), 0 30px 60px rgb(0 0 0 / 0.6);
+  }
+
+  .tuner__dial {
+    position: relative;
+    block-size: 132px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tuner__band,
+  .tuner__number,
+  .tuner__station,
+  .tuner__lamp {
+    font-family: var(--font-ui);
+    font-stretch: 75%;
+  }
+
+  .tuner__band {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 4px;
+    font-size: 18px;
+    letter-spacing: 0.08em;
+    color: var(--tuner-glow);
+    text-shadow: 0 0 6px rgb(46 139 255 / 0.8);
+  }
+
+  .tuner__scale {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 56px 24px;
+  }
+
+  .tuner__slider {
+    position: absolute;
+    inset-inline: -12px;
+    inset-block-start: 0;
+    block-size: 78px;
+    border-radius: 4px;
+  }
+
+  .tuner__slider[role="slider"] {
+    cursor: ew-resize;
+  }
+
+  .tuner__slider:focus-visible,
+  .tuner__station:focus-visible,
+  .tuner__listen:focus-visible {
+    outline: 2px solid var(--tuner-glow);
+    outline-offset: 4px;
+  }
+
+  .tuner__numbers {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: 40px;
+    pointer-events: none;
+  }
+
+  .tuner__number {
+    position: absolute;
+    inset-inline-start: calc(var(--at) * 100%);
+    translate: -50% 0;
+    font-size: 34px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--tuner-glow);
+    text-shadow: 0 0 5px rgb(46 139 255 / 0.9), 0 0 14px rgb(46 139 255 / 0.5);
+  }
+
+  .tuner__rail {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 50px;
+    block-size: 18px;
+    border-block: 2px solid var(--tuner-rail);
+    box-shadow: 0 0 8px rgb(46 139 255 / 0.6), inset 0 0 6px rgb(46 139 255 / 0.35);
+    pointer-events: none;
+  }
+
+  .tuner__tick {
+    position: absolute;
+    inset-inline-start: calc(var(--at) * 100%);
+    inset-block-start: 5px;
+    inline-size: 1px;
+    block-size: 4px;
+    background: var(--tuner-glow);
+    opacity: 0.6;
+  }
+
+  .tuner__tick--major {
+    inset-block-start: 1px;
+    block-size: 12px;
+    opacity: 0.95;
+  }
+
+  .tuner__mark {
+    position: absolute;
+    inset-inline-start: calc(var(--at) * 100%);
+    inset-block-start: 6px;
+    inline-size: 5px;
+    block-size: 5px;
+    margin-inline-start: -2px;
+    border-radius: 50%;
+    background: var(--tuner-bright);
+    box-shadow: 0 0 6px var(--tuner-glow), 0 0 12px var(--tuner-halo);
+    opacity: 0.55;
+    animation: tuner-pulse 2.8s ease-in-out infinite;
+  }
+
+  .tuner__mark.is-tuned {
+    opacity: 1;
+    animation: none;
+  }
+
+  @keyframes tuner-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .tuner__stations {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 84px;
+    block-size: 48px;
+  }
+
+  .tuner__station {
+    position: absolute;
+    inset-inline-start: calc(var(--at) * 100%);
+    translate: -50% 0;
+    display: grid;
+    place-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding-inline: 8px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--tuner-glow);
+    text-shadow: 0 0 5px rgb(46 139 255 / 0.8);
+    transition: color var(--duration-fast) var(--ease-out), text-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .tuner__station:hover,
+  .tuner__station.is-previewed,
+  .tuner__station.is-tuned {
+    color: var(--tuner-bright);
+    text-shadow: 0 0 6px var(--tuner-glow), 0 0 16px var(--tuner-halo), 0 0 28px var(--tuner-halo);
+  }
+
+  .tuner__pointer {
+    position: absolute;
+    inset-block-start: -10px;
+    block-size: 90px;
+    inset-inline-start: calc(var(--pos) * 100%);
+    inline-size: 3px;
+    translate: -50% 0;
+    border-radius: 2px;
+    background: var(--tuner-pointer);
+    box-shadow: 0 0 4px #fff, 0 0 12px var(--tuner-pointer-glow), 0 0 26px rgb(255 190 110 / 0.7);
+    pointer-events: none;
+    transition: inset-inline-start 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .tuner.is-dragging .tuner__pointer {
+    transition: none;
+  }
+
+  .tuner__static {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: 78px;
+    pointer-events: none;
+    background: var(--tuner-glow);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-size: 160px 160px;
+    opacity: calc(var(--static) * 0.3);
+    transition: opacity 150ms ease-out;
+    animation: tuner-hiss 0.5s steps(5) infinite;
+  }
+
+  @keyframes tuner-hiss {
+    to {
+      mask-position: 160px 80px;
+    }
+  }
+
+  .tuner__lamps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin-block-start: 6px;
+  }
+
+  .tuner__lamp {
+    box-sizing: border-box;
+    min-inline-size: 110px;
+    block-size: 30px;
+    display: grid;
+    place-items: center;
+    padding-inline: 10px;
+    border: 2px solid var(--tuner-lamp-off);
+    border-radius: 3px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tuner-lamp-off-text);
+  }
+
+  .tuner__lamp--blank {
+    border-color: var(--tuner-lamp-blank);
+  }
+
+  .tuner__lamp.is-lit {
+    border-color: var(--tuner-amber);
+    color: var(--tuner-amber);
+    text-shadow: 0 0 6px var(--tuner-amber), 0 0 14px var(--tuner-amber);
+  }
+
+  .tuner__lamp.is-red {
+    border-color: var(--tuner-red);
+    color: var(--tuner-red);
+    text-shadow: 0 0 6px var(--tuner-red), 0 0 14px var(--tuner-red);
+  }
+
+  .tuner__lamp[hidden],
+  .tuner__listen[hidden] {
+    display: none;
+  }
+
+  .tuner__listen {
+    display: grid;
+    place-items: center;
+    min-block-size: 44px;
+    margin-block: -7px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  @media (max-width: 40rem) {
+    .tuner__panel {
+      padding: 20px 14px 18px;
+    }
+
+    .tuner__dial {
+      block-size: 108px;
+    }
+
+    .tuner__band {
+      inset-block-start: 2px;
+      font-size: 14px;
+    }
+
+    .tuner__scale {
+      inset-inline: 34px 14px;
+    }
+
+    .tuner__slider,
+    .tuner__static {
+      block-size: 58px;
+    }
+
+    .tuner__numbers {
+      block-size: 26px;
+    }
+
+    .tuner__number {
+      font-size: 22px;
+    }
+
+    .tuner__number--minor,
+    .tuner__lamp--blank {
+      display: none;
+    }
+
+    .tuner__rail {
+      inset-block-start: 32px;
+    }
+
+    .tuner__stations {
+      inset-block-start: 62px;
+    }
+
+    .tuner__station {
+      font-size: 14px;
+    }
+
+    .tuner__pointer {
+      inset-block-start: -8px;
+      block-size: 70px;
+    }
+
+    .tuner__lamps {
+      gap: 8px;
+    }
+
+    .tuner__lamp {
+      min-inline-size: 84px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tuner__pointer,
+    .tuner__station,
+    .tuner__static {
+      transition: none;
+    }
+
+    .tuner__static,
+    .tuner__mark {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,203 @@
+---
+// The home page: a hi-fi tuner that routes to the rest of the site. The three
+// stations are plain links; radio.ts makes the dial tunable and plays the
+// streams hidden on it (src/data/stations.json). Dark only, by design.
+// Design: docs/superpowers/specs/2026-12-29-radio-homepage-design.md
+import "@fontsource-variable/instrument-sans/wdth.css";
+import { getEntry } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Dial from "../components/radio/Dial.astro";
+import { hiddenFrequencies, type DialStation } from "../components/radio/tuning";
+import { validateStations } from "../components/radio/stations";
+import stationsData from "../data/stations.json";
+import { getPosts, postsByTag } from "../lib/blog";
+import { plain, site, withBase } from "../lib/site";
+
+const posts = await getPosts();
+const topTags = postsByTag(posts)
+  .sort((a, b) => b.posts.length - a.posts.length)
+  .slice(0, 3)
+  .map((entry) => entry.tag);
+const about = await getEntry("pages", "about");
+const intro = about?.data.sections.find((section) => (section as { type?: string }).type === "intro") as { text?: string } | undefined;
+const aboutLine = intro?.text ? plain(intro.text) : site.tagline;
+
+const main: DialStation[] = [
+  {
+    id: "writing",
+    kind: "main",
+    freq: 89.3,
+    label: "Writing",
+    href: withBase("/blog/"),
+    nowPlaying: posts[0] ? `“${plain(posts[0].data.title)}”` : "New writing soon.",
+  },
+  { id: "topics", kind: "main", freq: 96.5, label: "Topics", href: withBase("/tags/"), nowPlaying: topTags.join(" · ") },
+  { id: "about", kind: "main", freq: 103.7, label: "About", href: withBase("/about/"), nowPlaying: aboutLine },
+];
+
+const streams = validateStations(stationsData);
+const hidden: DialStation[] = hiddenFrequencies(streams.length).map((freq, index) => ({
+  id: `stream-${index + 1}`,
+  kind: "hidden",
+  freq,
+  label: streams[index].name,
+  nowPlaying: streams[index].note,
+  place: streams[index].place,
+  site: streams[index].site,
+  stream: streams[index].stream,
+}));
+
+const more = [
+  { label: "Archive", href: "/archive/" },
+  { label: "Search", href: "/search/" },
+  { label: "RSS", href: "/rss.xml" },
+  { label: "Resume", href: "/resume/dennis-coldwell.pdf" },
+];
+---
+
+<Base title={site.name} description="Dennis Coldwell's blog. Notes on software, tools and the things I learn building them." bareTitle bare>
+  <div class="radio">
+    <header class="radio__callsign">
+      <h1 class="radio__name">{site.name}</h1>
+      <p class="radio__id">KDEN · Berkeley, CA</p>
+      <p class="radio__tagline">{site.tagline}</p>
+    </header>
+
+    <Dial stations={[...main, ...hidden]} initial={89.3} />
+
+    <footer class="radio__footer">
+      <nav aria-label="More">
+        <ul class="radio__more">
+          {
+            more.map((link) => (
+              <li>
+                <a href={withBase(link.href)}>{link.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </footer>
+  </div>
+</Base>
+
+<style>
+  /* The tuner palette (spec §2). This page is dark whatever the stored
+     light/dark choice; every other page keeps it. */
+  /* html:root and html body outrank global.css's :root[data-theme] and body
+     rules whatever order the stylesheets load in. */
+  :global(html:root),
+  :global(html:root[data-theme]) {
+    color-scheme: dark;
+  }
+
+  :global(html body) {
+    background: #050607;
+  }
+
+  .radio {
+    --tuner-bg: #050607;
+    --tuner-panel: #08090b;
+    --tuner-edge: #1b1e23;
+    --tuner-glow: #7fc8ff;
+    --tuner-halo: #2e8bff;
+    --tuner-rail: #5fb4ff;
+    --tuner-bright: #e9f6ff;
+    --tuner-pointer: #fff6e6;
+    --tuner-pointer-glow: #ffd08a;
+    --tuner-amber: #f2a33a;
+    --tuner-red: #ff5a3c;
+    --tuner-lamp-off: #2a2520;
+    --tuner-lamp-off-text: #3a332b;
+    --tuner-lamp-blank: #17161a;
+    --tuner-text: #ece6d8;
+    --tuner-tagline: #c9c3b6;
+    --tuner-muted: #9aa3ad;
+    --tuner-readout: #cfe6f7;
+    --tuner-readout-muted: #8aa0b2;
+
+    box-sizing: border-box;
+    min-block-size: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-xl);
+    inline-size: min(100% - 2 * var(--page-margin), 1100px);
+    margin-inline: auto;
+    padding-block: var(--space-xl) var(--space-l);
+    background: var(--tuner-bg);
+    color: var(--tuner-text);
+  }
+
+  /* Anchored to the top of its row, not centred: the readout below the panel
+     changes height, and centring would move the panel with it. The fixed
+     offset stands in for the centring; the readout grows downward only. */
+  .radio > :global(.tuner) {
+    align-self: start;
+    margin-block-start: clamp(0px, 4dvh, 2rem);
+  }
+
+  .radio__callsign {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2xs);
+    text-align: center;
+  }
+
+  .radio__name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 2rem + 6vw, 5.5rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--tuner-text);
+  }
+
+  .radio__id {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tuner-muted);
+  }
+
+  .radio__tagline {
+    margin: 0;
+    font-family: var(--font-text);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--tuner-tagline);
+  }
+
+  .radio__footer {
+    display: flex;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .radio__more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .radio__more a {
+    display: inline-block;
+    min-block-size: 44px;
+    box-sizing: border-box;
+    padding-block: var(--space-2xs);
+    color: var(--tuner-muted);
+  }
+
+  .radio__more a:focus-visible {
+    outline: 2px solid var(--tuner-glow);
+    outline-offset: 4px;
+  }
+</style>
