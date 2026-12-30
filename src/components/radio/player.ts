@@ -21,6 +21,7 @@ export function createPlayer(onChange: (state: PlayerState) => void): Player {
   let state: PlayerState = "idle";
   let station: DialStation | undefined;
   let timer: number | undefined;
+  let attempt = 0;
 
   const set = (next: PlayerState): void => {
     state = next;
@@ -53,6 +54,16 @@ export function createPlayer(onChange: (state: PlayerState) => void): Player {
   });
   audio.addEventListener("error", fail);
 
+  // The stream stopped by itself (headphones unplugged, an OS media key, the
+  // server hanging up). Our own unload() clears `station` first, so it is ignored.
+  const endedElsewhere = (): void => {
+    if (!station || state !== "playing") return;
+    unload();
+    set("idle");
+  };
+  audio.addEventListener("pause", endedElsewhere);
+  audio.addEventListener("ended", endedElsewhere);
+
   return {
     get state() {
       return state;
@@ -64,14 +75,14 @@ export function createPlayer(onChange: (state: PlayerState) => void): Player {
       unload();
       const stream = next.stream;
       if (!stream) return;
-      const current = next;
-      station = current;
+      station = next;
+      const mine = ++attempt;
       set("connecting");
       timer = window.setTimeout(fail, CONNECT_TIMEOUT_MS);
       audio.src = stream;
-      // A stop() or a newer play() rejects this promise; only fail the stream it belongs to.
+      // A stop() or a newer play() rejects this promise; only fail the attempt it belongs to.
       audio.play().catch(() => {
-        if (station === current) fail();
+        if (attempt === mine) fail();
       });
     },
     stop() {
