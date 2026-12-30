@@ -757,15 +757,19 @@ const numbered = new Set([88, 92, 96, 100]);
     inline-size: var(--rule-width);
     translate: -50% 0;
     background: var(--color-accent);
+    pointer-events: none;
     transition: inset-inline-start var(--duration) var(--ease-out), box-shadow var(--duration) var(--ease-out);
   }
 
-  /* A finger-sized grip around a 2px line. */
+  /* A finger-sized grip around a 2px line, over the scale only: above it
+     the needle sits on the tuned station's link, and a click there must
+     reach the link. */
   .dial__needle::before {
     content: "";
     position: absolute;
-    inset-block: 0;
+    inset-block: 4.5rem 0;
     inset-inline: -22px;
+    pointer-events: auto;
   }
 
   .dial__needle[role="slider"] {
