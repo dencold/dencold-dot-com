@@ -292,6 +292,12 @@ const ticks = Array.from({ length: (MAX_FREQ - MIN_FREQ) * 5 + 1 }, (_, index) =
     transition: none;
   }
 
+  /* Over a main station, a click opens it (radio.ts), so say so with the cursor. */
+  .tuner.is-over-station .tuner__dial,
+  .tuner.is-over-station .tuner__slider[role="slider"] {
+    cursor: pointer;
+  }
+
   /* Following the mouse: a short glide keeps up with the cursor without jitter. */
   .tuner.is-following .tuner__pointer {
     transition-duration: 90ms;
