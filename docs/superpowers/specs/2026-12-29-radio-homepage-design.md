@@ -83,11 +83,11 @@ Unlit lamps are decorative and `aria-hidden`; every text that carries meaning is
 
 **Scale.** 88.0–108.0 MHz. Main stations at 89.3, 96.5, 103.7. Hidden stations take fixed slots, in this order, as many as there are streams: 91.7, 94.1, 99.1, 101.3, 106.3, 92.9, 107.5, 100.1. Every slot is at least 1.0 MHz from a main station.
 
-**Layer 1: links (always on).** Hover or focus on a station name glides the pointer there and updates the readout. Click or tap navigates immediately. Without JS the links still work.
+**Layer 1: links (always on).** Hover or focus on a station name previews it: the pointer glides there and the readout shows it, then both return to the tuned frequency on leave or blur, while the lamps and the Listen lamp keep following the tuned station. Click or tap navigates immediately. Without JS the links still work.
 
 **Layer 2: tuner.** An invisible slider region over the numbers and rail is the focusable `role="slider"` (`aria-valuemin` 88, `aria-valuemax` 108, `aria-valuenow`, `aria-valuetext` such as "96.5, Topics", "92.0, static" or "91.7, a hidden station"). It never covers the station links.
 - Pointer: press anywhere on the dial (outside a link) to jump the pointer there and keep dragging; pointer capture keeps the drag.
-- Keyboard: ←/→ ±0.1 MHz; PageUp/PageDown to the next or previous **main** station, so hidden ones are only found by tuning; Home/End to 88.0/108.0; Enter opens the tuned main station.
+- Keyboard: ←/→ ±0.1 MHz; PageUp/PageDown to the next or previous **main** station, so hidden ones are only found by tuning; Home/End to 88.0/108.0; Enter opens the tuned main station; Enter or Space on a hidden station toggles listening.
 - No wheel tuning: there is no wheel on this tuner, and keys plus drag cover it.
 
 **Signal and snapping.**
